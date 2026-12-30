@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Stops every NIVASKY server process and waits until they are gone.
+pattern='tools/run-dev|manage\.py (run|process|deliver)|process_fts_updates|tools/webpack|ld-linux[^ ]* webpack|^webpack|tusd -base'
+if [ "$1" = "--list" ]; then
+    pgrep -u nivasky -af "$pattern"
+    exit
+fi
+pkill -u nivasky -f "$pattern"
+for _ in $(seq 20); do
+    pgrep -u nivasky -f "$pattern" >/dev/null || exit 0
+    sleep 1
+done
+pkill -KILL -u nivasky -f "$pattern"
+sleep 2
+if pgrep -u nivasky -af "$pattern"; then
+    echo "The old server could not be stopped."
+    exit 1
+fi
+exit 0

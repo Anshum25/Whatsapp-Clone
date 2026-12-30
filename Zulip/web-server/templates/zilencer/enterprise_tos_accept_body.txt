@@ -1,0 +1,12 @@
+{#
+Mail sent to us when a company accepts the ToS for NIVASKY Enterprise
+edition.
+#}
+
+Hello,
+
+{{ name }} just accepted the NIVASKY Enterprise Terms of Service for {{ company }}.
+
+Cheers,
+
+NIVASKY Legal Bot

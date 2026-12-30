@@ -1,0 +1,60 @@
+<form id="nv-user-form" class="modal-form" autocomplete="off">
+    {{#if is_reset}}
+        <div class="input-group">
+            <label for="nv-user-id" class="modal-field-label">{{t
+                    "User"
+                }}</label>
+            <select id="nv-user-id" class="modal_select bootstrap-focus-style">
+                {{#each users}}
+                    <option value="{{this.user_id}}">{{this.full_name}}
+                        ({{this.email}})</option>
+                {{/each}}
+            </select>
+        </div>
+    {{else}}
+        <div class="input-group">
+            <label for="nv-user-name" class="modal-field-label">{{t
+                    "Name"
+                }}</label>
+            <input
+                id="nv-user-name"
+                class="modal_text_input"
+                type="text"
+                maxlength="100"
+                required
+            />
+        </div>
+        <div class="input-group">
+            <label for="nv-user-email" class="modal-field-label">{{t
+                    "Email"
+                }}</label>
+            <input
+                id="nv-user-email"
+                class="modal_text_input"
+                type="email"
+                autocomplete="off"
+                required
+            />
+        </div>
+    {{/if}}
+    <div class="input-group">
+        <label for="nv-user-password" class="modal-field-label">{{t
+                "Password"
+            }}</label>
+        <input
+            id="nv-user-password"
+            class="modal_text_input"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            minlength="12"
+            value="{{password}}"
+            required
+        />
+        <div class="settings-field-hint">{{#if is_reset}}{{t
+                    "They will be logged out everywhere. Copy the new password and share it privately."
+                }}{{else}}{{t
+                    "Copy this password and share it privately. It is not shown again."
+                }}{{/if}}</div>
+    </div>
+</form>

@@ -1,0 +1,5 @@
+{% if is_demo_organization %}
+{% trans %}Reactivate your NIVASKY demo organization{% endtrans %}
+{% else %}
+{% trans %}Reactivate your NIVASKY organization{% endtrans %}
+{% endif %}

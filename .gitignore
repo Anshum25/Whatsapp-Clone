@@ -1,0 +1,15 @@
+# Never upload logins, keys, secrets or data
+Owner-login.txt
+*.key
+*.pem
+*.jks
+*.keystore
+*.p12
+key.properties
+dev-secrets.conf
+zulip-secrets.conf
+.env
+.env.*
+*.dump
+nivasky-backups/
+.claude/

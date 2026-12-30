@@ -1,0 +1,35 @@
+{{ _('Welcome to NIVASKY!') }}
+
+{% if realm_creation %}
+    {% trans %}Congratulations, you have created a new NIVASKY organization: {{ realm_name }}.{% endtrans %}
+{% else %}
+{% trans %}You've joined the NIVASKY organization {{ realm_name }}.{% endtrans %}
+{% endif %}
+
+
+{% trans %}You will use the following info to log in to NIVASKY:{% endtrans %}
+
+* {% trans organization_url=realm_url %}Organization URL: {{ organization_url }}{% endtrans %}
+
+{% if ldap %}
+{% if ldap_username %}
+* {% trans %}Your username: {{ ldap_username }}{% endtrans %}
+{% else %}
+* {{ _('Use your LDAP account to log in') }}
+{% endif %}
+{% else %}
+* {% trans %}Your account email: {{ email }}{% endtrans %}
+{% endif %}
+
+
+{% trans %}If you are new to NIVASKY, check out our getting started guide ({{ getting_user_started_link }})!{% endtrans %}
+{% if is_realm_admin %}
+{% trans %} We also have a guide for moving your organization to NIVASKY ({{ getting_organization_started_link }}).{% endtrans %}
+{% endif %}
+
+
+{% if corporate_enabled %}
+    {% trans %}Questions? Contact us at {{ support_email }} — we'd love to help!{% endtrans %}
+{% else %}
+    {% trans %}If you have any questions, please contact this NIVASKY server's administrators at {{ support_email }}.{% endtrans %}
+{% endif %}

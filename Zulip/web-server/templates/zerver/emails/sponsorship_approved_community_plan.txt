@@ -1,0 +1,5 @@
+{{ _("Your request for NIVASKY sponsorship has been approved! Your organization has been upgraded to the NIVASKY Community plan.") }}
+{{ plans_link }}
+
+{{ _("If you could list NIVASKY as a sponsor on your website, we would really appreciate it!") }}
+{{ link_to_zulip }}

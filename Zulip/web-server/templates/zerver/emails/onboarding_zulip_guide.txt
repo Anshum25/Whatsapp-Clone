@@ -1,0 +1,28 @@
+{{ _("As you are getting started with NIVASKY, we'd love to help you discover how it can work best for your needs. Check out this guide to key NIVASKY features for organizations like yours!") }}
+
+{% if organization_type == "business" %}
+{{ _("View NIVASKY guide for businesses") }}:
+{% elif organization_type == "opensource" %}
+{{ _("View NIVASKY guide for open-source projects") }}:
+{% elif organization_type == "education" %}
+{{ _("View NIVASKY guide for education") }}:
+{% elif organization_type == "research" %}
+{{ _("View NIVASKY guide for research") }}:
+{% elif organization_type == "event" %}
+{{ _("View NIVASKY guide for events and conferences") }}:
+{% elif organization_type == "nonprofit" %}
+{{ _("View NIVASKY guide for non-profits") }}:
+{% elif organization_type == "community" %}
+{{ _("View NIVASKY guide for communities") }}:
+{% endif %}
+<{{ zulip_guide_link }}>
+
+{% if corporate_enabled %}
+    {% trans %}Do you have questions or feedback to share? Contact us at {{ support_email }} — we'd love to help!{% endtrans %}
+{% else %}
+    {% trans %}If you have any questions, please contact this NIVASKY server's administrators at {{ support_email }}.{% endtrans %}
+{% endif %}
+
+----
+{% trans %}Unsubscribe from welcome emails for {{ realm_name }}{% endtrans %}:
+{{ unsubscribe_link }}

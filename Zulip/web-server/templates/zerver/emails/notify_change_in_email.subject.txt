@@ -1,0 +1,1 @@
+{% trans %}NIVASKY email changed for {{ realm_name }}{% endtrans %}

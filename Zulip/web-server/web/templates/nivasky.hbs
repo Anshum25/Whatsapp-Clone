@@ -1,0 +1,19 @@
+<div class="nv-head">
+    <button type="button" class="nv-contacts-close" aria-label="{{t 'Back to chats' }}"><i class="zulip-icon zulip-icon-chevron-left"></i></button>
+    <strong class="nv-title">{{t 'Chats' }}</strong>
+    <button type="button" class="nv-contacts-open" aria-label="{{t 'New chat' }}" title="{{t 'New chat' }}"><i class="zulip-icon zulip-icon-plus"></i></button>
+</div>
+<label class="nv-search"><i class="zulip-icon zulip-icon-search"></i><input type="search" aria-label="{{t 'Search' }}" placeholder="{{t 'Search chats and groups' }}" /></label>
+<div class="nv-filters">
+    <button type="button" data-filter="all" aria-pressed="true">{{t 'All' }}</button>
+    <button type="button" data-filter="unread" aria-pressed="false">{{t 'Unread' }}</button>
+    <button type="button" data-filter="direct" aria-pressed="false">{{t 'Direct' }}</button>
+    <button type="button" data-filter="groups" aria-pressed="false">{{t 'Groups' }}</button>
+</div>
+{{#if is_admin}}
+<div class="nv-admin-rows">
+    <a class="nv-row" href="#channels/new"><span class="nv-avatar nv-solid"><i class="zulip-icon zulip-icon-users"></i></span><span class="nv-name">{{t 'New group' }}</span></a>
+    <button type="button" class="nv-row nv-add-user"><span class="nv-avatar nv-solid"><i class="zulip-icon zulip-icon-user-plus"></i></span><span class="nv-name">{{t 'Add user' }}</span></button>
+</div>
+{{/if}}
+<div class="nv-rows"></div>

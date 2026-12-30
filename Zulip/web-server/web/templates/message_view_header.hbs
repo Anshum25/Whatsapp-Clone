@@ -1,0 +1,29 @@
+{{#if stream_settings_link}}
+<a class="message-header-channel-button tippy-zulip-delayed-tooltip" role="button" tabindex="0" aria-haspopup="true" data-stream-id="{{stream.stream_id}}" data-tippy-content="{{t 'Group actions' }}" data-tippy-placement="bottom">
+    {{> navbar_icon_and_title . }}
+</a>
+<span class="narrow_description rendered_markdown single-line-rendered-markdown">
+    {{#if rendered_narrow_description}}
+    {{rendered_markdown rendered_narrow_description}}
+    {{else}}
+    {{#if is_admin}}
+    <a href="{{stream_settings_link}}">
+        {{t "Add a description"}}
+    </a>
+    {{/if}}
+    {{/if}}
+</span>
+{{else}}
+<span class="navbar_title">
+    {{> navbar_icon_and_title . }}
+</span>
+{{#if description}}
+    <span class="narrow_description rendered_markdown single-line-rendered-markdown">{{description}}
+        {{#if link}}
+        <a class="help_link_widget" href="{{link}}" target="_blank" rel="noopener noreferrer">
+            <i class="zulip-icon zulip-icon-help" aria-hidden="true"></i>
+        </a>
+        {{/if}}
+    </span>
+{{/if}}
+{{/if}}

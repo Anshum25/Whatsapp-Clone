@@ -1,0 +1,76 @@
+{% extends "zerver/portico.html" %}
+{% set entrypoint = "signup" %}
+{% set isolated_page = true %}
+
+{% block title %}
+<title>{{ _("Log in") }} | NIVASKY</title>
+{% endblock %}
+
+{% block customhead %}
+<style>
+    body { margin: 0; background: #0b3b38; }
+    .portico-container, .portico-wrap, .portico-page, .portico-page-container { padding: 0 !important; margin: 0 !important; max-width: none !important; width: 100% !important; background: none !important; min-height: 0 !important; }
+    #nv-login { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px; box-sizing: border-box; font-family: system-ui, sans-serif; color: #172e35; background: radial-gradient(#ffffff14 1px, transparent 1px) 0 0 / 22px 22px, linear-gradient(150deg, #00897b, #0b3b38 65%); }
+    #nv-login main { width: 100%; max-width: 400px; box-sizing: border-box; background: #fff; border-radius: 8px 28px 28px 28px; padding: 40px 36px 32px; box-shadow: 0 24px 60px #00201d66; }
+    #nv-login .nv-logo { height: 36px; display: block; margin-bottom: 32px; }
+    #nv-login h1 { font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.6px; margin: 0 0 24px; color: #172e35; }
+    #nv-login label { display: block; position: static; font-size: 14px; font-weight: 600; margin: 0 0 6px; color: #172e35; }
+    #nv-login .nv-field { position: relative; margin-bottom: 18px; }
+    #nv-login input:not([type="hidden"]) { width: 100%; box-sizing: border-box; height: 48px; margin: 0; padding: 0 46px 0 14px; font: 16px system-ui, sans-serif; color: #172e35; background: #f1f5f6; border: 1px solid #c6d3d4; border-radius: 12px; }
+    #nv-login input:focus { outline: 2px solid #007c70; outline-offset: 1px; background: #fff; }
+    #nv-login .password_visibility_toggle { position: absolute; right: 14px; bottom: 15px; top: auto; font-size: 18px; color: #54686f; cursor: pointer; }
+    #nv-login button { width: 100%; height: 50px; border: 0; border-radius: 12px; background: #007c70; color: #fff; font: 600 16px system-ui, sans-serif; cursor: pointer; margin-top: 6px; }
+    #nv-login button:hover { background: #00665c; }
+    #nv-login button:focus-visible { outline: 3px solid #7fd6c9; outline-offset: 2px; }
+    #nv-login button .loader { display: none; }
+    #nv-login .nv-error { background: #fdecea; color: #8c1d18; border-radius: 10px; padding: 12px 14px; font-size: 14px; line-height: 1.4; margin-bottom: 18px; }
+    #nv-login .nv-help { font-size: 14px; line-height: 1.5; color: #54686f; margin: 22px 0 0; }
+</style>
+{% endblock %}
+
+{% block portico_content %}
+<div data-page-id="login-page"></div>
+<div id="nv-login">
+    <main>
+        <img class="nv-logo" src="{{ static('images/logo/zulip-org-logo.svg') }}" alt="NIVASKY" />
+        <h1>{{ _("Log in") }}</h1>
+        {% if deactivated_account_error %}
+        <div class="nv-error" role="alert">{{ deactivated_account_error }}</div>
+        {% endif %}
+        {% if form.errors %}
+        <div class="nv-error" role="alert">
+            {% for error in form.errors.values() %}
+            <div>{{ error | striptags }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        <form name="login_form" id="login_form" method="post" class="login-form" action="{{ url('login') }}">
+            <input type="hidden" name="next" value="{{ next }}" />
+            {% if two_factor_authentication_enabled %}
+            {{ wizard.management_form }}
+            {% endif %}
+            {{ csrf_input }}
+            {% if not two_factor_authentication_enabled or wizard.steps.current == 'auth' %}
+            <div class="nv-field">
+                <label for="id_username">{{ _("Email") }}</label>
+                <input id="id_username" type="email" name="username" class="email required" autocomplete="username"
+                  value="{{ email or '' }}" {% if not email %}autofocus{% endif %} maxlength="{{ form.username.field.max_length }}" required />
+            </div>
+            <div class="nv-field password-div">
+                <label for="id_password">{{ _("Password") }}</label>
+                <input id="id_password" name="password" class="required" type="password" autocomplete="current-password"
+                  {% if email %}autofocus{% endif %} required />
+                <i class="zulip-icon zulip-icon-hide password_visibility_toggle" role="button" tabindex="0"></i>
+            </div>
+            {% else %}
+            {% include "two_factor/_wizard_forms.html" %}
+            {% endif %}
+            <button type="submit" name="button">
+                <img class="loader" src="{{ static('images/loading/loader-white.svg') }}" alt="" />
+                <span class="text">{{ _("Log in") }}</span>
+            </button>
+        </form>
+        <p class="nv-help">Need an account, or forgot your password? Ask your NIVASKY administrator.</p>
+    </main>
+</div>
+{% endblock %}

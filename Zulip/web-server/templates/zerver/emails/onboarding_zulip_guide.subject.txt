@@ -1,0 +1,15 @@
+{% if organization_type == "business" %}
+{{ _("NIVASKY guide for businesses") }}
+{% elif organization_type == "opensource" %}
+{{ _("NIVASKY guide for open-source projects") }}
+{% elif organization_type == "education" %}
+{{ _("NIVASKY guide for education") }}
+{% elif organization_type == "research" %}
+{{ _("NIVASKY guide for research") }}
+{% elif organization_type == "event" %}
+{{ _("NIVASKY guide for events and conferences") }}
+{% elif organization_type == "nonprofit" %}
+{{ _("NIVASKY guide for non-profits") }}
+{% elif organization_type == "community" %}
+{{ _("NIVASKY guide for communities") }}
+{% endif %}

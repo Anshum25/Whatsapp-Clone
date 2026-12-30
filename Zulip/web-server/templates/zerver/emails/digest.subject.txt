@@ -1,0 +1,1 @@
+{% trans %}NIVASKY digest for {{ realm_name }}{% endtrans %}
