@@ -104,6 +104,12 @@ Working on it:
 - Tests: `./tools/test-backend zerver.tests.test_nivasky_security`
 - This server is for **development and testing only**. It contains sample users, uses `http`, and stops when the PC is off.
 
+### Working with GitHub
+
+- Clone inside Linux or WSL, not in a Windows folder, so file permissions and links stay correct.
+- The live code in `/home/nivasky/zulip` is not connected to GitHub. Copy finished changes into `Zulip/web-server`, then commit and push.
+- Never commit passwords, `Owner-login.txt`, keys or database backups. `.gitignore` blocks the common ones.
+
 ## 5. What can we use from Zulip?
 
 | Item | Can we use it? |
@@ -127,7 +133,7 @@ Do not put the local server on the internet. Production is a separate installati
 
 ### Must be known first
 
-1. **None of our changes are committed to Git yet.** The production tools install only committed code, so this comes first.
+1. **The code is in the private GitHub repository `Anshum25/Whatsapp-Clone`.** The production tools expect the server at the top of a repository, but ours is in `Zulip/web-server`. Make a deploy branch from it: `git subtree split --prefix=Zulip/web-server -b server-deploy`, then push that branch.
 2. **Our security settings are only in `zproject/dev_settings.py`, which production does not read.** Without the settings in step 4 below, production would run **with chat encryption and page blocking switched off**.
 3. **Our version has never been installed in production mode.** Do it on a test server first.
 
@@ -140,9 +146,9 @@ Do not put the local server on the internet. Production is a separate installati
 
 ### Steps
 
-1. Commit our code to a **private** Git repository.
+1. Create and push the `server-deploy` branch described above.
 2. Install a standard Zulip server using `docs/production/install.md`, with `--certbot` for HTTPS. Certbot needs the server reachable from the internet; a VPN-only server needs another certificate method.
-3. Point `git_repo_url` in `/etc/zulip/zulip.conf` to our repository and deploy our branch with `scripts/upgrade-zulip-from-git`. See `docs/production/upgrade.md`.
+3. Point `git_repo_url` in `/etc/zulip/zulip.conf` to our repository and deploy the `server-deploy` branch with `scripts/upgrade-zulip-from-git`. See `docs/production/upgrade.md`.
 4. Create the company organization and the owner account **first**, because the settings below block the sign-up page. Then add this to `/etc/zulip/settings.py` and restart:
 
    ```python
@@ -184,7 +190,7 @@ Do not put the local server on the internet. Production is a separate installati
 
 | Priority | Task | Suited to |
 |---|---|---|
-| 1 | Commit the code to a private repository | Backend |
+| 1 | Create the `server-deploy` branch and test deploying it | Backend |
 | 1 | Move the security settings out of `dev_settings.py` so production cannot miss them | Backend |
 | 1 | Test server with a domain and HTTPS | Server admin |
 | 1 | Backups, key storage and restore test | Server admin |
