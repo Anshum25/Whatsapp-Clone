@@ -209,6 +209,7 @@ from zerver.views.streams import (
 from zerver.views.submessage import process_submessage
 from zerver.views.thumbnail import backend_serve_thumbnail, check_thumbnail_status
 from zerver.views.tusd import handle_tusd_hook
+from zerver.views.nivasky_calls import calls as nivasky_calls
 from zerver.views.typing import send_message_edit_notification_backend, send_notification_backend
 from zerver.views.unsubscribe import email_unsubscribe
 from zerver.views.upload import (
@@ -463,6 +464,7 @@ v1_api_and_json_patterns = [
     rest_path("attachments/<int:attachment_id>", DELETE=remove),
     # typing -> zerver.views.typing
     # POST sends a typing notification event to recipients
+    rest_path("nivasky/calls", POST=nivasky_calls),
     rest_path("typing", POST=send_notification_backend),
     # POST sends a message edit typing notification
     rest_path("messages/<int:message_id>/typing", POST=send_message_edit_notification_backend),

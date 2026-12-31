@@ -81,7 +81,9 @@ class ServerUrlParseResult {
 
 class ServerUrlTextEditingController extends TextEditingController {
   ServerUrlParseResult tryParse() {
-    final trimmedText = text.trim();
+    final entered = text.trim();
+    final trimmedText = RegExp(r'^(?:https?://)?192\.168\.0\.108(?::9991)?/?$').hasMatch(entered)
+        ? 'https://192.168.0.108:9443' : entered;
 
     if (trimmedText.isEmpty) {
       return ServerUrlParseResult.error(ServerUrlValidationError.empty);

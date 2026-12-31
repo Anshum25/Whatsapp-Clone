@@ -13,3 +13,6 @@ zulip-secrets.conf
 *.dump
 nivasky-backups/
 .claude/
+
+# Android build outputs
+/Zulip/*.apk

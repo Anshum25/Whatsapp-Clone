@@ -712,13 +712,14 @@ def handle_missedmessage_emails(
     # Note: This query structure automatically filters out any
     # messages that were permanently deleted, since those would now be
     # in the ArchivedMessage table, not the Message table.
-    messages = Message.objects.filter(
+    candidates = Message.objects.filter(
         # Uses index: zerver_message_pkey
         usermessage__user_profile_id=user_profile,
         id__in=message_ids,
         usermessage__flags=~UserMessage.flags.read,
-        # Cancel missed-message emails for deleted messages
-    ).exclude(content="(deleted)")
+    )
+    # Apply the deletion marker check after decryption, only for these unread IDs.
+    messages = [msg for msg in candidates if msg.content != "(deleted)"]
 
     if not messages:
         return

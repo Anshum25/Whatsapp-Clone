@@ -15,12 +15,60 @@ type Attachment = {
 const ATTACHMENT_LINE = /^!?\[([^\]\n]*)\]\((\/user_uploads\/[^\s)]+)\)$/;
 const IMAGE_NAME = /\.(?:avif|gif|heic|jpe?g|png|webp)$/i;
 
+// The message being answered. Its quote goes above the text when it is sent.
+type Reply = {
+    name: string;
+    preview: string;
+    markdown: string;
+};
+
+const QUOTE = /^(@_\*\*([^\n|]+)\|\d+\*\*[^\n]*\n(`{3,})quote\n([\S\s]*?)\n\3)(?:\n+|$)/;
+
 let attachments: Attachment[] = [];
+let reply: Reply | undefined;
 
 function release(attachment: Attachment): void {
     if (attachment.image_url?.startsWith("blob:")) {
         URL.revokeObjectURL(attachment.image_url);
     }
+}
+
+export function describe(markdown: string): string {
+    const lines = markdown.split("\n").map((line) => line.trim());
+    const files = lines.flatMap((line) => {
+        const match = ATTACHMENT_LINE.exec(line);
+        return match === null ? [] : [{name: match[1]!, url: match[2]!}];
+    });
+    const text = lines
+        .filter((line) => !ATTACHMENT_LINE.test(line) && !/^`{3,}/.test(line))
+        .join(" ")
+        .replaceAll(/@_?\*\*([^*|]+)(?:\|\d+)?\*\*/g, "@$1")
+        .replaceAll(/\*\*|__|~~/g, "")
+        .trim()
+        .slice(0, 200);
+    if (files.length === 0) {
+        return text;
+    }
+    return IMAGE_NAME.test(files[0]!.url)
+        ? "📷 " + (text || $t({defaultMessage: "Photo"}))
+        : "📎 " + (text || files[0]!.name);
+}
+
+// Splits a message that answers another one into the quote and the answer.
+export function split_quote(content: string): {quote: Reply | undefined; rest: string} {
+    const match = QUOTE.exec(content);
+    if (match === null) {
+        return {quote: undefined, rest: content};
+    }
+    return {
+        quote: {name: match[2]!, preview: describe(match[4]!), markdown: match[1]!},
+        rest: content.slice(match[0].length),
+    };
+}
+
+export function set_reply(new_reply: Reply): void {
+    reply = new_reply;
+    changed();
 }
 
 function changed(): void {
@@ -70,7 +118,30 @@ function make_card(attachment: Attachment): HTMLElement {
     return card;
 }
 
+function make_reply_bar(current_reply: Reply): HTMLElement {
+    const bar = document.createElement("div");
+    bar.className = "nv-reply-bar";
+    const name = document.createElement("b");
+    name.textContent = current_reply.name;
+    const preview = document.createElement("span");
+    preview.textContent = current_reply.preview;
+    const cancel_button = document.createElement("button");
+    cancel_button.type = "button";
+    cancel_button.className = "zulip-icon zulip-icon-close";
+    cancel_button.setAttribute("aria-label", $t({defaultMessage: "Cancel reply"}));
+    cancel_button.addEventListener("click", (e) => {
+        e.stopPropagation();
+        reply = undefined;
+        changed();
+        $("textarea#compose-textarea").trigger("focus");
+    });
+    bar.append(name, preview, cancel_button);
+    return bar;
+}
+
 function render(): void {
+    const reply_area = document.querySelector("#nv-reply");
+    reply_area?.replaceChildren(...(reply === undefined ? [] : [make_reply_bar(reply)]));
     const tray = document.querySelector("#nv-attachments");
     tray?.replaceChildren(...attachments.map((attachment) => make_card(attachment)));
 }
@@ -109,22 +180,27 @@ export function clear(): void {
         release(attachment);
     }
     attachments = [];
+    reply = undefined;
     render();
 }
 
 export function add_to_text(text: string): string {
     const lines = attachments.flatMap((attachment) => attachment.markdown ?? []);
-    if (lines.length === 0) {
-        return text;
-    }
-    return [...(text.trim() === "" ? [] : [text.trimEnd()]), ...lines].join("\n");
+    const content =
+        lines.length === 0
+            ? text
+            : [...(text.trim() === "" ? [] : [text.trimEnd()]), ...lines].join("\n");
+    // A quote without an answer is not a message.
+    return reply === undefined || content.trim() === "" ? content : reply.markdown + "\n" + content;
 }
 
 // Moves attachment lines of a restored draft into the tray, and returns the rest.
 export function take_from_text(content: string): string {
     clear();
+    const {quote, rest} = split_quote(content);
+    reply = quote;
     const text_lines = [];
-    for (const line of content.split("\n")) {
+    for (const line of rest.split("\n")) {
         const match = ATTACHMENT_LINE.exec(line.trim());
         if (match === null) {
             text_lines.push(line);
@@ -140,5 +216,5 @@ export function take_from_text(content: string): string {
         });
     }
     render();
-    return attachments.length === 0 ? content : text_lines.join("\n").trimEnd();
+    return attachments.length === 0 ? rest : text_lines.join("\n").trimEnd();
 }

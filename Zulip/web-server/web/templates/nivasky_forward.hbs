@@ -1,0 +1,17 @@
+<form id="nv-forward-form" autocomplete="off">
+    <div class="nv-forward-preview">{{preview}}</div>
+    <input id="nv-forward-search" class="modal_text_input" type="search" placeholder="{{t 'Search chats and people' }}" aria-label="{{t 'Search chats and people' }}" />
+    <div class="nv-forward-list">
+        {{#each targets}}
+            <label class="nv-forward-row">
+                <input type="checkbox" value="{{@index}}" />
+                {{#if this.avatar}}
+                    <img src="{{this.avatar}}" alt="" />
+                {{else}}
+                    <i class="zulip-icon zulip-icon-users" aria-hidden="true"></i>
+                {{/if}}
+                <span>{{this.name}}</span>
+            </label>
+        {{/each}}
+    </div>
+</form>

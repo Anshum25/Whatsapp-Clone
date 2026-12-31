@@ -43,6 +43,7 @@ import * as modals from "./modals.ts";
 import * as narrow_state from "./narrow_state.ts";
 import * as navbar_menus from "./navbar_menus.ts";
 import * as navigate from "./navigate.ts";
+import * as nivasky_reply from "./nivasky_reply.ts";
 import * as overlays from "./overlays.ts";
 import {page_params} from "./page_params.ts";
 import * as playground_links_popover from "./playground_links_popover.ts";
@@ -1507,10 +1508,10 @@ function process_hotkey(e: JQuery.KeyDownEvent, hotkey: Hotkey): boolean {
             unread_ops.mark_as_unread_from_here(msg.id);
             return true;
         case "compose_quote_message": // > : respond to selected message with quote
-            compose_reply.quote_messages({trigger: "hotkey"});
+            nivasky_reply.reply(msg.id);
             return true;
         case "compose_forward_message": // < : forward selected message
-            compose_reply.quote_messages({trigger: "hotkey", forward_message: true});
+            nivasky_reply.forward([msg.id]);
             return true;
         case "edit_message": {
             const $row = message_lists.current.get_row(msg.id);

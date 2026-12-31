@@ -15,6 +15,9 @@ import * as unread from "./unread.ts";
 
 const HOME_HASHES = new Set(["", "#", "#inbox", "#recent"]);
 
+const QUOTE_LINK =
+    "p:first-child:has(+ blockquote) > .user-mention.silent:first-child + a[href*='#narrow/']";
+
 function element(tag, cls, text = "") {
     const node = document.createElement(tag);
     node.className = cls;
@@ -77,6 +80,11 @@ function message_summary(content) {
     const template = document.createElement("template");
     template.innerHTML = content;
     const body = template.content;
+    // An answer shows its own text, not the quote above it.
+    if (body.querySelector(QUOTE_LINK)) {
+        body.querySelector("p").remove();
+        body.querySelector("blockquote").remove();
+    }
     const file = body.querySelector('a[href*="/user_uploads/"]');
     const has_image = body.querySelector("img:not(.emoji)") !== null;
     for (const emoji of body.querySelectorAll(".emoji")) {
@@ -270,6 +278,21 @@ export function initialize() {
             sidebar.hide_streamlist_sidebar();
         }
     });
+    // The whole quote opens the original message.
+    document.body.addEventListener(
+        "click",
+        (event) => {
+            const quote = event.target.closest(".message_content > blockquote");
+            const heading = quote?.previousElementSibling;
+            const link = heading?.parentElement.querySelector(QUOTE_LINK);
+            if (link && link.parentElement === heading && !event.target.closest("a")) {
+                event.preventDefault();
+                event.stopPropagation();
+                link.click();
+            }
+        },
+        {capture: true},
+    );
     search.addEventListener("input", refresh);
     search.addEventListener("keydown", (event) => {
         event.stopPropagation();

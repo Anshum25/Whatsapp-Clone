@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -14,7 +17,13 @@ import 'widgets/share.dart';
 // ignore: unused_import
 import 'notifications/ios_service.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  if (Platform.isAndroid) {
+    final cert = await rootBundle.load('assets/nivasky_portal.pem');
+    SecurityContext.defaultContext.setTrustedCertificatesBytes(
+      cert.buffer.asUint8List(cert.offsetInBytes, cert.lengthInBytes));
+  }
   mainInit();
   runApp(const ZulipApp());
 }

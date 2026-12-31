@@ -7,6 +7,7 @@ import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_ui/material_ui.dart';
 
 import '../api/model/model.dart';
+import 'dart:io';
 import '../generated/l10n/zulip_localizations.dart';
 import '../model/binding.dart';
 import '../model/database.dart';
@@ -30,6 +31,7 @@ import 'page.dart';
 import 'profile.dart';
 import 'scrolling.dart';
 import 'sticky_header.dart';
+import 'nivasky_tools.dart';
 import 'store.dart';
 import 'text.dart';
 import 'theme.dart';
@@ -399,7 +401,7 @@ class _MessageListPageState extends State<MessageListPage> implements MessageLis
     }
 
     Widget result = Scaffold(
-      appBar: _MessageListAppBar.build(context, narrow: narrow),
+      appBar: _MessageListAppBar.build(context, narrow: narrow, callTarget: destination),
       // TODO question for Vlad: for a stream view, should we set the Scaffold's
       //   [backgroundColor] based on stream color, as in this frame:
       //     https://www.figma.com/file/1JTNtYo9memgW7vV6d0ygq/Zulip-Mobile?node-id=132%3A9684&mode=dev
@@ -459,7 +461,7 @@ class _MessageListPageState extends State<MessageListPage> implements MessageLis
 // TODO(upstream): AppBar should expose a bit more API so that it's possible
 //   to customize by composition in a reasonable way.
 abstract class _MessageListAppBar {
-  static AppBar build(BuildContext context, {required Narrow narrow}) {
+  static AppBar build(BuildContext context, {required Narrow narrow, required Narrow callTarget}) {
     final store = PerAccountStoreWidget.of(context);
     final messageListTheme = MessageListTheme.of(context);
     final zulipLocalizations = ZulipLocalizations.of(context);
@@ -508,6 +510,19 @@ abstract class _MessageListAppBar {
         break;
     }
 
+    if (callTarget is SendableNarrow) {
+      actions.addAll([
+        if (!Platform.isIOS)
+          for (final voice in [true, false])
+            IconButton(
+              tooltip: voice ? 'Voice call' : 'Video call',
+              icon: Icon(voice ? Icons.call_outlined : Icons.videocam_outlined),
+              onPressed: () => startLanCall(context, callTarget, voice)),
+        if (narrow case ChannelNarrow(:final channelId) || TopicNarrow(:final channelId))
+          IconButton(tooltip:'Group info and members', icon:const Icon(Icons.info_outline),
+            onPressed:()=>showGroupInfo(context,channelId)),
+      ]);
+    }
     return ZulipAppBar(
       centerTitle: switch (narrow) {
         CombinedFeedNarrow() || ChannelNarrow()

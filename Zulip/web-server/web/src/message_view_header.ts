@@ -16,6 +16,8 @@ import * as popover_menus from "./popover_menus.ts";
 import * as recent_view_util from "./recent_view_util.ts";
 import * as rendered_markdown from "./rendered_markdown.ts";
 import * as search from "./search.ts";
+import * as nivasky_calls from "./nivasky_calls.ts";
+import * as peer_data from "./peer_data.ts";
 import {current_user} from "./state_data.ts";
 import * as stream_data from "./stream_data.ts";
 import type {StreamSubscription} from "./sub_store.ts";
@@ -29,6 +31,11 @@ type MessageViewHeaderContext = {
     is_admin?: boolean;
     stream?: StreamSubscription;
     stream_settings_link?: string;
+    call_enabled?: boolean;
+    call_dm?: string;
+    members_link?: string;
+    members_count?: number;
+    admin_link?: string;
 } & (
     | {
           zulip_icon: string;
@@ -146,10 +153,21 @@ function get_message_view_header_context(filter: Filter | undefined): MessageVie
             is_admin: current_user.is_admin,
             rendered_narrow_description: current_stream.rendered_description,
             stream: current_stream,
+            call_enabled: current_stream.subscribed,
+            ...(stream_data.can_view_subscribers(current_stream) && {
+                members_link: hash_util.channels_settings_edit_url(current_stream, "subscribers"),
+                members_count: peer_data.get_subscriber_count(current_stream.stream_id),
+            }),
+            ...(stream_data.can_administer_channel(current_stream) && {
+                admin_link: hash_util.channels_settings_edit_url(current_stream, "permissions"),
+            }),
             stream_settings_link: hash_util.channels_settings_edit_url(current_stream, "general"),
         };
     }
 
+    if (filter.has_operator("dm")) {
+        return {...context, call_enabled: true, call_dm: JSON.stringify(filter.terms_with_operator("dm")[0]!.operand)};
+    }
     return context;
 }
 
@@ -170,6 +188,9 @@ function append_and_display_title_area(context: MessageViewHeaderContext): void 
     )[0];
     popover_menus.hide_current_popover_if_visible(channel_button?._tippy ?? null);
     $message_view_header_elem.html(render_message_view_header(context));
+    $message_view_header_elem.find<HTMLButtonElement>(".nv-call").on("click", function () {
+        nivasky_calls.call(this.dataset.kind === "video", context.stream?.stream_id, context.call_dm);
+    });
     if (context.stream_settings_link) {
         colorize_message_view_header();
     }
@@ -194,6 +215,7 @@ function build_message_view_header(filter: Filter | undefined): void {
 }
 
 export function initialize(): void {
+    if (!page_params.is_spectator) nivasky_calls.initialize();
     render_title_area();
 
     const hide_channel_button_width_threshold = 620;
