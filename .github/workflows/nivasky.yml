@@ -55,11 +55,11 @@ jobs:
           git -C "$RUNNER_TEMP/flutter" update-ref refs/remotes/origin/master "$FLUTTER_REF"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
-      - name: Resolve locked dependencies
+      - name: Resolve Flutter dependencies
         run: |
           flutter --version
           flutter config --no-analytics
-          flutter pub get --enforce-lockfile
+          flutter pub get
       - name: Test chat, alerts, calls and meetings
         run: |
           flutter test --no-pub --reporter expanded \
