@@ -61,7 +61,7 @@ from zerver.views.documentation import MarkdownDirectoryView, integrations_catal
 from zerver.views.drafts import create_drafts, delete_draft, edit_draft, fetch_drafts
 from zerver.views.events_register import events_register_backend
 from zerver.views.health import health
-from zerver.views.home import accounts_accept_terms, desktop_home, doc_permalinks_view, home
+from zerver.views.home import accounts_accept_terms, android_test_build, desktop_home, doc_permalinks_view, home
 from zerver.views.invite import (
     generate_multiuse_invite_backend,
     get_user_invites,
@@ -769,6 +769,7 @@ i18n_urls = [
     # Realm reactivation
     path("reactivate/", realm_reactivation, name="realm_reactivation"),
     path("reactivate/<confirmation_key>", realm_reactivation_get, name="realm_reactivation_get"),
+    path("downloads/android/", android_test_build),
     # Login/registration
     path("register/", accounts_home, name="register"),
     path("login/", login_page, {"template_name": "zerver/login.html"}, name="login_page"),

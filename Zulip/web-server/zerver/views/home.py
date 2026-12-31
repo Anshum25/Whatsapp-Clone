@@ -1,8 +1,9 @@
 import logging
 import secrets
+from pathlib import Path
 
 from django.conf import settings
-from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
+from django.http import FileResponse, Http404, HttpRequest, HttpResponse, HttpResponseRedirect
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.cache import patch_cache_control
@@ -296,3 +297,16 @@ def doc_permalinks_view(request: HttpRequest, doc_id: str) -> HttpResponse:
         return render(request, "404.html", status=404)
 
     return HttpResponseRedirect(redirect_url)
+
+
+@zulip_login_required(login_url="/login/")
+def android_test_build(request: HttpRequest) -> HttpResponse:
+    path = Path.home() / ".local/share/nivasky/android/NIVASKY.apk"
+    try:
+        apk = path.open("rb")
+    except FileNotFoundError:
+        raise Http404("No Android build has been deployed yet.") from None
+    response = FileResponse(apk, as_attachment=True, filename="NIVASKY.apk",
+                            content_type="application/vnd.android.package-archive")
+    response["Cache-Control"] = "private, no-store"
+    return response
