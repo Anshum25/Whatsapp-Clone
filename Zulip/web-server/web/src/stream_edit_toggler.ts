@@ -17,10 +17,10 @@ export function setup_toggler(): void {
     toggler = components.toggle({
         child_wants_focus: true,
         values: [
-            {label: $t({defaultMessage: "General"}), key: "general"},
+            {label: $t({defaultMessage: "Group info"}), key: "general"},
             {label: $t({defaultMessage: "Personal"}), key: "personal"},
-            {label: $t({defaultMessage: "Subscribers"}), key: "subscribers"},
-            {label: $t({defaultMessage: "Permissions"}), key: "permissions"},
+            {label: $t({defaultMessage: "Members"}), key: "subscribers"},
+            {label: $t({defaultMessage: "Admins & permissions"}), key: "permissions"},
         ],
         callback(_name, key) {
             $(".stream_section").hide();

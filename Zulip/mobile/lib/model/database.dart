@@ -380,6 +380,11 @@ class AppDatabase extends _$AppDatabase {
       },
       beforeOpen: (details) async {
         await customStatement('PRAGMA foreign_keys = ON');
+        // Keep account IDs, drafts and push keys when upgrading the LAN server.
+        await customStatement(
+          "UPDATE OR IGNORE accounts SET realm_url = 'https://192.168.0.108:9443' "
+          "WHERE realm_url IN ('http://192.168.0.108:9991', 'http://192.168.0.108:9991/')");
+
       },
     );
   }

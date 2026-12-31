@@ -1,6 +1,7 @@
 <tr data-subscriber-id="{{user_id}}" class="hidden-remove-button-row">
     <td class="subscriber-name panel_user_list">
         {{> ../user_display_only_pill . display_value=name is_active=true}}
+        {{#if group_admin}}<span class="nv-group-role">Group admin</span>{{/if}}
     </td>
     {{#if email}}
     <td class="subscriber-email settings-email-column">{{email}}</td>
@@ -12,7 +13,7 @@
         {{#if for_user_group_members}}
             {{> ../components/icon_button icon="close" custom_classes="hidden-remove-button remove-subscriber-button tippy-zulip-delayed-tooltip" intent="danger" aria-label=(t "Remove") data-tippy-content=(t "Remove") }}
         {{else}}
-            {{> ../components/icon_button icon="close" custom_classes="hidden-remove-button remove-subscriber-button tippy-zulip-delayed-tooltip" intent="danger" aria-label=(t "Unsubscribe") data-tippy-content=(t "Unsubscribe") }}
+            {{> ../components/icon_button icon="close" custom_classes="hidden-remove-button remove-subscriber-button tippy-zulip-delayed-tooltip" intent="danger" aria-label=(t "Remove member") data-tippy-content=(t "Remove member") }}
         {{/if}}
     </td>
     {{/if}}

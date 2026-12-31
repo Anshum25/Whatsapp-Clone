@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,6 +27,7 @@ import 'page.dart';
 import 'profile.dart';
 import 'recent_dm_conversations.dart';
 import 'settings.dart';
+import 'nivasky_tools.dart';
 import 'store.dart';
 import 'subscription_list.dart';
 import 'text.dart';
@@ -107,6 +109,8 @@ class _HomePageState extends State<HomePage> {
       case .chats:
       case .inbox:
         return [
+          if (Platform.isAndroid) const LanBell(),
+          const NivaskyProfileButton(),
           IconButton(
             icon: const Icon(ZulipIcons.search),
             tooltip: ZulipLocalizations.of(context).searchMessagesPageTitle,

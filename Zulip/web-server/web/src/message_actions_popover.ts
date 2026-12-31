@@ -17,6 +17,7 @@ import * as message_live_update from "./message_live_update.ts";
 import * as message_report from "./message_report.ts";
 import type {Message} from "./message_store.ts";
 import * as message_viewport from "./message_viewport.ts";
+import * as nivasky_reply from "./nivasky_reply.ts";
 import * as popover_menus from "./popover_menus.ts";
 import * as popover_menus_data from "./popover_menus_data.ts";
 import * as popovers from "./popovers.ts";
@@ -52,29 +53,19 @@ function quote_from_menu(
     quote_menu_selection: compose_reply.QuoteMenuSelection,
     forward_message: boolean,
 ): void {
-    switch (quote_menu_selection.kind) {
-        case "full_message":
-            compose_reply.quote_messages({
-                trigger: "popover respond",
-                message_id,
-                forward_message,
-            });
-            return;
-        case "message_selection":
-            compose_reply.quote_messages({
-                trigger: "popover respond",
-                message_id,
-                quote_content: quote_menu_selection.quote_content,
-                forward_message,
-            });
-            return;
-        case "selected_messages":
-            compose_reply.quote_messages({
-                trigger: "popover respond",
-                highlighted_message_ids: quote_menu_selection.message_ids,
-                forward_message,
-            });
-            return;
+    const message_ids =
+        quote_menu_selection.kind === "selected_messages"
+            ? quote_menu_selection.message_ids
+            : [message_id];
+    if (forward_message) {
+        nivasky_reply.forward(message_ids);
+    } else {
+        nivasky_reply.reply(
+            message_id,
+            quote_menu_selection.kind === "message_selection"
+                ? quote_menu_selection.quote_content
+                : undefined,
+        );
     }
 }
 

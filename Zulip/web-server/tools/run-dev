@@ -2,10 +2,12 @@
 import argparse
 import asyncio
 import errno
+import fcntl
 import logging
 import os
 import pwd
 import signal
+import ssl
 import subprocess
 import sys
 import time
@@ -134,10 +136,18 @@ os.environ["DJANGO_SETTINGS_MODULE"] = settings_module
 # to stop folks than the actual server.
 os.environ["DJANGO_RUNSERVER_HIDE_WARNING"] = "true"
 
+tls_dir = os.getenv("NIVASKY_TLS_DIR") if not options.test else None
+tls_context = None
+if tls_dir:
+    tls_context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    tls_context.minimum_version = ssl.TLSVersion.TLSv1_2
+    tls_context.load_cert_chain(os.path.join(tls_dir, "portal.pem"), os.path.join(tls_dir, "portal.key"))
+    options.behind_https_proxy = True
+
 if options.behind_https_proxy:
     os.environ["BEHIND_HTTPS_PROXY"] = "1"
 
-proxy_port = base_port
+proxy_port = 9443 if tls_context else base_port
 django_port = base_port + 1
 tornado_port = base_port + 2
 webpack_port = base_port + 3
@@ -148,6 +158,16 @@ for mime_type, extension in EXTRA_MIME_TYPES:
     aiohttp.web_fileresponse.CONTENT_TYPES.add_type(mime_type, extension)
 
 os.chdir(os.path.join(os.path.dirname(__file__), ".."))
+
+# A second Tornado consumer would take events belonging to the first server.
+# Keep the lock file open for this process's lifetime, even during startup.
+if not options.test:
+    os.makedirs("var/run", exist_ok=True)
+    instance_lock = open("var/run/nivasky.lock", "a")
+    try:
+        fcntl.flock(instance_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        sys.exit("NIVASKY is already starting or running in this workspace.")
 
 if options.clear_memcached:
     subprocess.check_call("./scripts/setup/flush-memcached")
@@ -277,14 +297,15 @@ async def forward(upstream_port: int, request: web.Request) -> web.StreamRespons
         try:
             upstream_response = await session.request(
                 request.method,
-                request.url.with_host("127.0.0.1").with_port(upstream_port),
+                request.url.with_scheme("http").with_host("127.0.0.1").with_port(upstream_port),
                 headers=[
                     (key, value)
                     for key, value in request.headers.items()
                     if key not in HOP_BY_HOP_HEADERS and key.lower() not in CLIENT_ADDRESS_HEADERS
                 ]
                 # Login limits and logs need the real address, which visitors must not forge.
-                + [("X-Real-IP", request.remote or "")],
+                + [("X-Real-IP", request.remote or "")]
+                + ([("X-Forwarded-Proto", "https")] if request.secure else []),
                 data=request.content.iter_any() if request.body_exists else None,
                 allow_redirects=False,
                 auto_decompress=False,
@@ -315,6 +336,8 @@ async def forward(upstream_port: int, request: web.Request) -> web.StreamRespons
     assert request.remote is not None
     response.headers["X-Real-IP"] = request.remote
     response.headers["X-Forwarded-Port"] = str(proxy_port)
+    if request.secure:
+        response.headers["Permissions-Policy"] = "camera=(self), microphone=(self)"
     await response.prepare(request)
     async for data in upstream_response.content.iter_any():
         await response.write(data)
@@ -497,9 +520,21 @@ async def serve() -> None:
     session = aiohttp.ClientSession()
     runner = web.AppRunner(app, auto_decompress=False, handler_cancellation=True)
     await runner.setup()
-    site = web.TCPSite(runner, host=options.interface, port=proxy_port)
+    site = web.TCPSite(runner, host=options.interface, port=proxy_port, ssl_context=tls_context)
     try:
         await site.start()
+        if tls_context:
+            async def redirect_to_tls(request: web.Request) -> web.Response:
+                if request.method not in {"GET", "HEAD"} or request.path.startswith(("/api/", "/json/")):
+                    return web.Response(status=426, text="Update NIVASKY and use HTTPS.")
+                raise web.HTTPPermanentRedirect(location=external_host_url + request.raw_path)
+
+            redirect_app = web.Application()
+            redirect_app.router.add_route("*", "/{tail:.*}", redirect_to_tls)
+            global redirect_runner
+            redirect_runner = web.AppRunner(redirect_app)
+            await redirect_runner.setup()
+            await web.TCPSite(redirect_runner, host=options.interface, port=base_port).start()
     except OSError as e:
         if e.errno == errno.EADDRINUSE:
             print("\n\nERROR: You probably have another server running!!!\n\n")
@@ -508,6 +543,7 @@ async def serve() -> None:
     print_listeners(external_host_url)
 
 
+redirect_runner: web.AppRunner | None = None
 loop = asyncio.new_event_loop()
 
 try:
@@ -516,6 +552,8 @@ try:
         loop.add_signal_handler(s, loop.stop)
     loop.run_forever()
 finally:
+    if redirect_runner is not None:
+        loop.run_until_complete(redirect_runner.cleanup())
     if runner is not None:
         loop.run_until_complete(runner.cleanup())
         loop.run_until_complete(session.close())

@@ -225,7 +225,58 @@ class AndroidNotificationDisplayManager {
     }
   }
 
-  static Future<void> _onNotifPayloadNewMessage(NotifPayloadNewMessage data, Account account) async {
+  // LAN installations have no cloud push relay. Serialize show/remove so that
+  // a read event cannot race an older notification back onto the lock screen.
+  static Future<void>? _liveQueue;
+
+  static void _enqueueLive(Future<void> Function() task) {
+    final next = (_liveQueue ?? Future<void>.value()).then((_) => task()).catchError((Object error) {
+      debugPrint('NIVASKY notification failed: ${error.runtimeType}');
+    });
+    _liveQueue = next;
+    unawaited(next.then((_) {
+      if (identical(_liveQueue, next)) _liveQueue = null;
+    }));
+  }
+
+  static void liveMessage(PerAccountStore store, Message message) {
+    if (message.senderId == store.selfUserId || message.flags.contains(MessageFlag.read)
+        || store.isUserMuted(message.senderId)) {
+      return;
+    }
+    final NotifPayloadRecipient recipient;
+    switch (message) {
+      case DmMessage():
+        recipient = NotifPayloadDmRecipient(allRecipientIds: message.conversation.allRecipientIds);
+      case StreamMessage():
+        final sub = store.subscriptions[message.streamId];
+        if (sub == null || sub.pushNotifications == false ||
+            !store.isTopicVisible(message.streamId, message.topic)) {
+          return;
+        }
+        recipient = NotifPayloadChannelRecipient(channelId: message.streamId,
+          channelName: sub.name, topic: message.topic);
+    }
+    final account = store.account;
+    final call = message.content.contains('meet.jit.si/NIVASKY-');
+    final payload = NotifPayloadNewMessage(
+      realmUrl: store.realmUrl, realmName: account.realmName ?? 'NIVASKY',
+      userId: store.selfUserId, senderId: message.senderId,
+      senderFullName: message.senderFullName, senderAvatarUrl: store.realmUrl,
+      recipient: recipient, messageId: message.id, time: message.timestamp,
+      content: call ? (message.content.contains('startAudioOnly=true')
+        ? 'Voice call invitation' : 'Video call invitation') : 'New message');
+    _enqueueLive(() => _onNotifPayloadNewMessage(payload, account, live: true));
+  }
+
+  static void liveRead(Account account, List<int> ids) {
+    if (ids.isEmpty) return;
+    _enqueueLive(() => _onNotifPayloadRemove(NotifPayloadRemove(
+      realmUrl: account.realmUrl, realmName: account.realmName ?? 'NIVASKY',
+      userId: account.userId, messageIds: ids)));
+  }
+
+  static Future<void> _onNotifPayloadNewMessage(NotifPayloadNewMessage data, Account account, {bool live = false}) async {
     assert(debugLog('notif message content: ${data.content}'));
     assert(account.realmUrl.origin == data.realmUrl.origin
         && account.userId == data.userId);
@@ -286,13 +337,17 @@ class AndroidNotificationDisplayManager {
     // the first.
     messagingStyle.conversationTitle = titleForNotifPayload(data, zulipLocalizations);
 
+    if (messagingStyle.messages.any((m) =>
+        m.extras[kExtraZulipMessageId] == data.messageId.toString())) {
+      return;
+    }
     messagingStyle.messages.add(MessagingStyleMessage(
       text: data.content,
       timestampMs: data.time * 1000,
       person: Person(
         key: _personKey(data.realmUrl, data.senderId),
         name: data.senderFullName,
-        iconBitmap: await _fetchBitmap(data.senderAvatarUrl)),
+        iconBitmap: live ? null : await _fetchBitmap(data.senderAvatarUrl)),
       extras: {kExtraZulipMessageId: data.messageId.toString()}));
 
     final intentDataUrl = NotificationOpenPayload.fromNotifPayload(data,

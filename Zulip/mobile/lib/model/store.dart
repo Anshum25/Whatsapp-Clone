@@ -3,9 +3,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart';
+import 'package:flutter/services.dart' show MethodChannel;
 import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart' show AppLifecycleState;
+import 'package:flutter/widgets.dart' show AppLifecycleState, WidgetsBinding;
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:path_provider_foundation/path_provider_foundation.dart';
@@ -20,6 +21,7 @@ import '../api/backoff.dart';
 import '../api/route/realm.dart';
 import '../host/ios_native.g.dart';
 import '../log.dart';
+import '../notifications/android_display.dart';
 import '../notifications/ios_service.dart';
 import 'actions.dart';
 import 'autocomplete.dart';
@@ -473,6 +475,9 @@ abstract class GlobalStore extends ChangeNotifier {
   /// The account for `accountId` must exist.
   Future<void> removeAccount(int accountId) async {
     assert(_accounts.containsKey(accountId));
+    if (Platform.isAndroid) {
+      await const MethodChannel('nivasky/lan').invokeMethod<void>('logout', {'account':accountId});
+    }
     await doRemoveAccount(accountId);
     if (!_accounts.containsKey(accountId)) return; // Already removed.
     _accounts.remove(accountId);
@@ -1057,6 +1062,10 @@ class PerAccountStore extends PerAccountStoreBase with
         recentDmConversationsView.handleMessageEvent(event);
         recentSenders.handleMessage(event.message); // TODO(#824)
         topics.handleMessageEvent(event);
+        if (Platform.isAndroid && realmUrl.origin == 'https://192.168.0.108:9443' &&
+            WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+          AndroidNotificationDisplayManager.liveMessage(this, event.message);
+        }
         // When adding anything here (to handle [MessageEvent]),
         // it probably belongs in [reconcileMessages] too.
 
@@ -1083,6 +1092,10 @@ class PerAccountStore extends PerAccountStoreBase with
         bool shouldNotify = false;
         shouldNotify |= _messages.handleUpdateMessageFlagsEvent(event);
         unreads.handleUpdateMessageFlagsEvent(event);
+        if (Platform.isAndroid && realmUrl.origin == 'https://192.168.0.108:9443' &&
+            event is UpdateMessageFlagsAddEvent && event.flag == MessageFlag.read) {
+          AndroidNotificationDisplayManager.liveRead(account, event.messages);
+        }
         if (shouldNotify) notifyListeners();
 
       case SubmessageEvent():

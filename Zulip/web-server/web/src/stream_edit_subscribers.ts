@@ -8,6 +8,7 @@ import render_decorated_channel_name from "../templates/decorated_channel_name.h
 import render_stream_member_list_entry from "../templates/stream_settings/stream_member_list_entry.hbs";
 import render_stream_members_table from "../templates/stream_settings/stream_members_table.hbs";
 
+import * as settings_data from "./settings_data.ts";
 import * as add_subscribers_pill from "./add_subscribers_pill.ts";
 import * as blueslip from "./blueslip.ts";
 import * as buttons from "./buttons.ts";
@@ -46,10 +47,13 @@ export let pill_widget: CombinedPillContainer;
 let current_stream_id: number;
 let subscribers_list_widget: ListWidgetType<User, User>;
 
-function format_member_list_elem(person: User, user_can_remove_subscribers: boolean): string {
+function format_member_list_elem(sub: StreamSubscription, person: User, user_can_remove_subscribers: boolean): string {
     return render_stream_member_list_entry({
         name: person.full_name,
         user_id: person.user_id,
+        group_admin: person.is_admin || settings_data.user_has_permission_for_group_setting(
+            sub.can_administer_channel_group, "can_administer_channel_group", "stream", person,
+        ),
         is_current_user: person.user_id === current_user.user_id,
         email: person.delivery_email,
         can_remove_subscribers: user_can_remove_subscribers,
@@ -209,6 +213,7 @@ async function render_subscriber_list_widget(
     // only ever have one list of subscribers visible at a time.
     subscribers_list_widget = make_list_widget({
         $parent_container,
+        sub,
         name: "stream_subscribers",
         user_ids,
         user_can_remove_subscribers,
@@ -219,11 +224,13 @@ async function render_subscriber_list_widget(
 
 function make_list_widget({
     $parent_container,
+    sub,
     name,
     user_ids,
     user_can_remove_subscribers,
 }: {
     $parent_container: JQuery;
+    sub: StreamSubscription;
     name: string;
     user_ids: number[];
     user_can_remove_subscribers: boolean;
@@ -240,7 +247,7 @@ function make_list_widget({
         name,
         get_item: ListWidget.default_get_item,
         modifier_html(item) {
-            return format_member_list_elem(item, user_can_remove_subscribers);
+            return format_member_list_elem(sub, item, user_can_remove_subscribers);
         },
         filter: {
             $element: $parent_container.find<HTMLInputElement>("input.search"),

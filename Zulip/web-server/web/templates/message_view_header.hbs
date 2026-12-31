@@ -4,6 +4,7 @@
 <a class="message-header-channel-button tippy-zulip-delayed-tooltip" role="button" tabindex="0" aria-haspopup="true" data-stream-id="{{stream.stream_id}}" data-tippy-content="{{t 'Group actions' }}" data-tippy-placement="bottom">
     {{> navbar_icon_and_title . }}
 </a>
+<a class="nv-group-info" href="{{stream_settings_link}}" title="Group info" aria-label="Group info"><i class="zulip-icon zulip-icon-info"></i></a>
 <span class="narrow_description rendered_markdown single-line-rendered-markdown">
     {{#if rendered_narrow_description}}
     {{rendered_markdown rendered_narrow_description}}
@@ -31,6 +32,15 @@
 {{/if}}
 {{#if can_start_meeting}}
 <button type="button" class="nv-icon-button nv-meeting-from-chat tippy-zulip-delayed-tooltip" aria-label="{{t 'New meeting' }}" data-tippy-content="{{t 'New meeting' }}" data-tippy-placement="bottom">
-    <i class="zulip-icon zulip-icon-video-call" aria-hidden="true"></i>
+    <i class="zulip-icon zulip-icon-calendar-clock" aria-hidden="true"></i>
 </button>
+{{/if}}
+
+{{#if call_enabled}}
+<div class="nv-tools hidden-for-spectators">
+    {{#if members_link}}<a href="{{members_link}}" title="Group members" aria-label="Group members"><i class="zulip-icon zulip-icon-users"></i><span>{{members_count}} members</span></a>{{/if}}
+    {{#if admin_link}}<a href="{{admin_link}}" title="Group admins and permissions" aria-label="Group admins and permissions"><i class="zulip-icon zulip-icon-gear"></i><span>Admin</span></a>{{/if}}
+    <button type="button" class="nv-call" data-kind="voice" title="Voice call" aria-label="Voice call"><i class="zulip-icon zulip-icon-voice-call"></i></button>
+    <button type="button" class="nv-call" data-kind="video" title="Video call" aria-label="Video call"><i class="zulip-icon zulip-icon-video-call"></i></button>
+</div>
 {{/if}}

@@ -104,7 +104,7 @@ The file uploads as soon as it is chosen and shows as a preview card. When you p
 | Live code | Linux system `NIVASKY-Zulip` (WSL), folder `/home/nivasky/zulip` |
 | Windows copy | `Desktop\NIVASKY\Zulip\web-server`. A copy only: **editing it does not change the running app** |
 | Start | Double-click `Start-Zulip.cmd`, keep the window open |
-| Address | Shown in that window, now `http://192.168.0.108:9991/` |
+| Address | Shown in that window, now `https://192.168.0.108:9443/` |
 | Encryption keys | `/home/nivasky/.config/nivasky/keys` |
 
 What `Start-Zulip.cmd` does: finds this PC's network address, starts the database services, stops an old server, encrypts anything not yet encrypted, then starts NIVASKY. If encryption fails, the server does not start.
@@ -114,7 +114,15 @@ Working on it:
 - Saved web changes (`web/`) rebuild automatically. Python changes restart the server by themselves.
 - Type check: `node_modules/.bin/tsc --noEmit`
 - Tests: `./tools/test-backend zerver.tests.test_nivasky_security`
-- This server is for **development and testing only**. It contains sample users, uses `http`, and stops when the PC is off.
+- This server is for **development and testing only**. It contains sample users and stops when the PC is off.
+
+### HTTPS and LAN calling
+
+Use `https://192.168.0.108:9443` for both web and Android. Reserve this address on the router. The old port 9991 redirects browser navigation and rejects API requests. Install Android build 278 or later over 277. Keep the ongoing notification enabled on the phone and the web tab open on the computer. Allow the microphone and camera when prompted. Calls require a local network that permits direct traffic between devices.
+
+The Windows account on the server PC trusts the single public server certificate in `NIVASKY-portal.cer`. Additional computers need their own trust setup. Check the SHA-256 fingerprint against `DCC80EEE382CD5A2A9E5863D1246C9BDEA69960457AC00117F2A4DCA8A606C28` before trusting it. Never distribute the private key.
+
+Renew before 31 December 2027. A change of IP or certificate requires updating the server certificate, client trust, the LAN addresses in the launcher and app, and the Android build. The private key and certificate stay in `~/.config/nivasky/tls/` under the WSL server account. Only the public certificate is copied into Android assets and debug network configuration.
 
 ### Working with GitHub
 

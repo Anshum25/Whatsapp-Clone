@@ -23,6 +23,9 @@ final _encodeHashComponentRegex = RegExp(r"[%!'()*.]");
 
 // Corresponds to encodeHashComponent in Zulip web;
 // see web/shared/src/internal_url.ts.
+String groupSettingsFragment(int id, String name, String tab) =>
+    'channels/$id/${_encodeHashComponent(name)}/$tab';
+
 String _encodeHashComponent(String str) {
   return Uri.encodeComponent(str)
     .replaceAllMapped(_encodeHashComponentRegex, (Match m) => _hashReplacements[m[0]!]!);
