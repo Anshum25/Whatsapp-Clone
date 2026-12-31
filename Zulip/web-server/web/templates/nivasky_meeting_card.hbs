@@ -1,0 +1,17 @@
+<div class="nv-meeting-card">
+    <button type="button" class="nv-meeting-summary nv-meeting-open" data-meeting-id="{{meeting_id}}">
+        <span class="nv-avatar nv-solid" aria-hidden="true"><i class="zulip-icon {{#if is_video}}zulip-icon-video-call{{else}}zulip-icon-voice-call{{/if}}"></i></span>
+        <span class="nv-meeting-text">
+            <span class="nv-meeting-title{{#if is_canceled}} nv-meeting-canceled{{/if}}">{{title}}</span>
+            <span class="nv-meeting-detail">{{time_label}}</span>
+            {{#if repeat_label}}
+            <span class="nv-meeting-detail">{{repeat_label}}</span>
+            {{/if}}
+            <span class="nv-meeting-detail">{{going_label}}</span>
+            {{#if status_label}}
+            <span class="nv-meeting-status{{#if is_live}} nv-meeting-live{{/if}}">{{status_label}}</span>
+            {{/if}}
+        </span>
+    </button>
+    {{> nivasky_meeting_actions . }}
+</div>

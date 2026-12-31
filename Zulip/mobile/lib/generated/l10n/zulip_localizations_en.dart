@@ -1430,6 +1430,308 @@ class ZulipLocalizationsEn extends ZulipLocalizations {
 
   @override
   String get topicListEmptyPlaceholderHeader => 'There are no topics here yet.';
+
+  @override
+  String get meetingsPageTitle => 'Meetings';
+
+  @override
+  String get meetingPageTitle => 'Meeting';
+
+  @override
+  String get meetingNewPageTitle => 'New meeting';
+
+  @override
+  String get meetingEditPageTitle => 'Edit meeting';
+
+  @override
+  String get meetingMeetNowButton => 'Meet now';
+
+  @override
+  String get meetingScheduleButton => 'Schedule';
+
+  @override
+  String get meetingJoinButton => 'Join';
+
+  @override
+  String get meetingAcceptButton => 'Accept';
+
+  @override
+  String get meetingMaybeButton => 'Maybe';
+
+  @override
+  String get meetingDeclineButton => 'Decline';
+
+  @override
+  String get meetingRetryButton => 'Try again';
+
+  @override
+  String get meetingsEmptyPlaceholderHeader => 'No meetings yet';
+
+  @override
+  String get meetingsEmptyPlaceholderMessage =>
+      'Start one now or schedule one for later.';
+
+  @override
+  String get meetingSectionLive => 'Now';
+
+  @override
+  String get meetingSectionUpcoming => 'Upcoming';
+
+  @override
+  String get meetingSectionPast => 'Past';
+
+  @override
+  String get meetingTomorrow => 'Tomorrow';
+
+  @override
+  String meetingTime(String day, String start, String end) {
+    return '$day, $start – $end';
+  }
+
+  @override
+  String get meetingNewLabel => 'New';
+
+  @override
+  String get meetingStatusCanceled => 'Canceled';
+
+  @override
+  String get meetingStatusEnded => 'Ended';
+
+  @override
+  String get meetingStatusLive => 'Happening now';
+
+  @override
+  String get meetingStatusSoon => 'Starting soon';
+
+  @override
+  String meetingGoingCount(int count) {
+    return '$count going';
+  }
+
+  @override
+  String meetingInvitedAndOthers(String names, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count others',
+      one: '1 other',
+    );
+    return '$names and $_temp0';
+  }
+
+  @override
+  String get meetingUnknownGroup => 'Private group';
+
+  @override
+  String get meetingYou => 'You';
+
+  @override
+  String get meetingOrganizerLabel => 'Organizer';
+
+  @override
+  String get meetingResponseAccepted => 'Going';
+
+  @override
+  String get meetingResponseMaybe => 'Maybe';
+
+  @override
+  String get meetingResponseDeclined => 'Not going';
+
+  @override
+  String get meetingResponsePending => 'No answer yet';
+
+  @override
+  String meetingJoinHint(String time) {
+    return 'You can join from $time.';
+  }
+
+  @override
+  String meetingGroupHint(String groupName) {
+    return 'Everyone in $groupName is invited. People from the group are listed here after they answer.';
+  }
+
+  @override
+  String get meetingNotFound =>
+      'This meeting does not exist, or you are not invited to it.';
+
+  @override
+  String get meetingCopyLinkButton => 'Copy meeting link';
+
+  @override
+  String get meetingLinkCopied => 'Meeting link copied';
+
+  @override
+  String get meetingEditButton => 'Edit or reschedule';
+
+  @override
+  String get meetingEndButton => 'Mark as finished';
+
+  @override
+  String get meetingEndConfirmTitle => 'Mark as finished?';
+
+  @override
+  String get meetingEndConfirmMessage =>
+      'Nobody else can join after that. People who are in the call stay connected until they leave.';
+
+  @override
+  String get meetingSkipButton => 'Cancel only this meeting';
+
+  @override
+  String get meetingSkipConfirmTitle => 'Cancel only this meeting?';
+
+  @override
+  String meetingSkipConfirmMessage(String time) {
+    return 'The meeting on $time will be canceled. The next repeat stays, and everyone invited will be told.';
+  }
+
+  @override
+  String get meetingCancelButton => 'Cancel meeting';
+
+  @override
+  String get meetingCancelAllButton => 'Cancel all repeats';
+
+  @override
+  String get meetingCancelConfirmTitle => 'Cancel meeting?';
+
+  @override
+  String get meetingCancelConfirmMessage =>
+      'Everyone invited will be told that it is canceled.';
+
+  @override
+  String get meetingCancelAllConfirmMessage =>
+      'This meeting and all its repeats will be canceled, and everyone invited will be told.';
+
+  @override
+  String get meetingRepeatNever => 'Does not repeat';
+
+  @override
+  String get meetingRepeatDaily => 'Every day';
+
+  @override
+  String get meetingRepeatWeekdays => 'Monday to Friday';
+
+  @override
+  String get meetingRepeatWeekly => 'Every week';
+
+  @override
+  String get meetingRepeatMonthly => 'Every month';
+
+  @override
+  String meetingDurationMinutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String meetingDurationHours(int hours) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hours,
+      locale: localeName,
+      other: '$hours hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String meetingDurationHoursAndMinutes(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String meetingDefaultTitle(String name) {
+    return 'Meeting with $name';
+  }
+
+  @override
+  String get meetingTitleLabel => 'Title';
+
+  @override
+  String get meetingDateLabel => 'Date';
+
+  @override
+  String get meetingStartTimeLabel => 'Start time';
+
+  @override
+  String get meetingLengthLabel => 'Length';
+
+  @override
+  String get meetingRepeatLabel => 'Repeat';
+
+  @override
+  String get meetingTypeLabel => 'Type';
+
+  @override
+  String get meetingTypeVideo => 'Video';
+
+  @override
+  String get meetingTypeVoice => 'Voice';
+
+  @override
+  String get meetingGroupLabel => 'Group';
+
+  @override
+  String get meetingNoGroup => 'No group';
+
+  @override
+  String get meetingPeopleLabel => 'People';
+
+  @override
+  String get meetingNobodyChosen => 'Nobody chosen';
+
+  @override
+  String meetingPeopleDoneButton(int count) {
+    return 'Done ($count)';
+  }
+
+  @override
+  String get meetingPeopleSearchHint => 'Search people';
+
+  @override
+  String get meetingPeopleNotFound => 'Nothing found';
+
+  @override
+  String get meetingNotesLabel => 'Notes (optional)';
+
+  @override
+  String get meetingSaveButton => 'Save changes';
+
+  @override
+  String get meetingStartButton => 'Start meeting';
+
+  @override
+  String get meetingScheduleSubmitButton => 'Schedule meeting';
+
+  @override
+  String get meetingErrorLoad => 'Could not load your meetings.';
+
+  @override
+  String get meetingErrorTryAgain =>
+      'Please check your connection and try again.';
+
+  @override
+  String get meetingErrorJoinTitle => 'Could not join meeting';
+
+  @override
+  String get meetingErrorResponseTitle => 'Could not save your answer';
+
+  @override
+  String get meetingErrorChangeTitle => 'Could not change meeting';
+
+  @override
+  String get meetingErrorSaveTitle => 'Could not save meeting';
+
+  @override
+  String get meetingErrorNoTitle => 'Enter a title.';
+
+  @override
+  String get meetingErrorNobodyInvited =>
+      'Invite at least one person or a group.';
 }
 
 /// The translations for English, as used in the United Kingdom (`en_GB`).

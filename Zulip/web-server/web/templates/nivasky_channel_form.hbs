@@ -1,0 +1,28 @@
+<form id="nv-channel-form" class="modal-form" autocomplete="off">
+    <p class="nv-channel-hint">{{t
+            "Everyone in the company can find and follow this channel. Only you can post, until you choose more admins."
+        }}</p>
+    <div class="input-group">
+        <label for="nv-channel-name" class="modal-field-label">{{t
+                "Channel name"
+            }}</label>
+        <input
+            id="nv-channel-name"
+            class="modal_text_input"
+            type="text"
+            maxlength="{{max_name_length}}"
+            required
+        />
+    </div>
+    <div class="input-group">
+        <label for="nv-channel-description" class="modal-field-label">{{t
+                "Description"
+            }}</label>
+        <textarea
+            id="nv-channel-description"
+            class="modal-textarea"
+            rows="3"
+            maxlength="{{max_description_length}}"
+        ></textarea>
+    </div>
+</form>

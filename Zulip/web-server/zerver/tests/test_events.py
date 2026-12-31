@@ -61,6 +61,7 @@ from zerver.actions.invites import (
     do_revoke_multi_use_invite,
     do_revoke_user_invite,
 )
+from zerver.actions.meetings import do_create_meeting, do_update_meeting
 from zerver.actions.message_delete import do_delete_messages
 from zerver.actions.message_edit import (
     build_message_edit_request,
@@ -196,6 +197,8 @@ from zerver.lib.event_schema import (
     check_heartbeat,
     check_invites_changed,
     check_legacy_presence,
+    check_meeting_remove,
+    check_meeting_update,
     check_message,
     check_modern_presence,
     check_muted_topics,
@@ -5785,6 +5788,31 @@ class DraftActionTest(BaseAction):
         with self.verify_action() as events:
             do_delete_draft(draft_id, self.user_profile)
         check_draft_remove("events[0]", events[0])
+
+
+class MeetingEventsTest(BaseAction):
+    def test_meeting_events(self) -> None:
+        cordelia = self.example_user("cordelia")
+        client = get_client("website")
+        with self.verify_action(num_events=2, state_change_expected=True) as events:
+            meeting = do_create_meeting(
+                cordelia,
+                client,
+                title="Review",
+                description="",
+                is_video=True,
+                start_time=timezone_now() + timedelta(days=1),
+                duration_minutes=30,
+                repeat="never",
+                timezone="Asia/Kolkata",
+                stream=None,
+                invitees=[self.user_profile],
+            )
+        check_meeting_update("events[0]", events[0])
+
+        with self.verify_action(num_events=1, state_change_expected=False) as events:
+            do_update_meeting(cordelia, client, meeting.id, invitees=[self.example_user("othello")])
+        check_meeting_remove("events[0]", events[0])
 
 
 class ScheduledMessagesEventsTest(BaseAction):

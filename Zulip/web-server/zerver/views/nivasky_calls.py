@@ -30,6 +30,8 @@ def audience(user, data):
     active = UserProfile.objects.filter(realm=user.realm, is_active=True, is_bot=False)
     if type(data.get("channel")) is int:
         stream, sub = access_stream_by_id(user, data["channel"])
+        if stream.is_broadcast:
+            raise JsonableError("Calls are unavailable in one-way channels.")
         access_stream_for_send_message(user, stream, None)
         ids = set(get_subscriber_ids(stream, user))
         if user.id not in ids:

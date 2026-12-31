@@ -170,6 +170,8 @@ ALL_ZULIP_TABLES = {
     "zerver_huddle",
     "zerver_idempotentrequest",
     "zerver_imageattachment",
+    "zerver_meeting",
+    "zerver_meetinginvitee",
     "zerver_message",
     "zerver_missedmessageemailaddress",
     "zerver_multiuseinvite",
@@ -292,6 +294,10 @@ NON_EXPORTED_TABLES = {
     "zerver_defaultstreamgroup_streams",
     # Drafts don't need to be exported as they are supposed to be more ephemeral.
     "zerver_draft",
+    # Meetings are only useful around their start time, and their rooms belong
+    # to the call server of the original server.
+    "zerver_meeting",
+    "zerver_meetinginvitee",
     # Idempotency-Key results are only kept for a day or two.
     "zerver_idempotentrequest",
     # The importer cannot trust ImageAttachment objects anyway and needs to check

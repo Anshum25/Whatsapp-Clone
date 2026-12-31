@@ -20,6 +20,7 @@ import 'image.dart';
 import 'inset_shadow.dart';
 import 'katex.dart';
 import 'lightbox.dart';
+import 'meetings.dart';
 import 'message_list.dart';
 import 'poll.dart';
 import 'profile.dart';
@@ -455,6 +456,12 @@ class Paragraph extends StatelessWidget {
       style: DefaultTextStyle.of(context).style,
     );
 
+    if (_findMeetingId(context) case final meetingId?) {
+      return MeetingCard(meetingId: meetingId, fallback: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: text));
+    }
+
     // If the paragraph didn't actually have a `p` element in the HTML,
     // then apply no margins.  (For example, these are seen in list items.)
     if (node.wasImplicit) return text;
@@ -464,6 +471,22 @@ class Paragraph extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: text);
+  }
+
+  /// The meeting that this paragraph introduces, if any.
+  ///
+  /// NIVASKY servers write such a paragraph as a link to the meeting
+  /// followed by its time.
+  int? _findMeetingId(BuildContext context) {
+    if (node.wasImplicit) return null;
+    if (node.nodes case [LinkNode(:final url), TextNode(text: ' '), GlobalTimeNode()]) {
+      final store = PerAccountStoreWidget.of(context);
+      final resolvedUrl = store.tryResolveUrl(url);
+      if (resolvedUrl == null) return null;
+      final internalLink = parseInternalLink(resolvedUrl, store);
+      if (internalLink is MeetingLink) return internalLink.meetingId;
+    }
+    return null;
   }
 }
 
@@ -1697,6 +1720,11 @@ void _launchUrl(BuildContext context, String urlString) async {
         MessageListPage.buildRoute(context: context,
           narrow: internalLink.narrow,
           initAnchorMessageId: internalLink.nearMessageId)));
+
+    case MeetingLink():
+      unawaited(Navigator.push(context,
+        MeetingDetailsPage.buildRoute(context: context,
+          meetingId: internalLink.meetingId)));
 
     case UserUploadLink():
       final tempUrl = await ZulipAction.getFileTemporaryUrl(context, internalLink);

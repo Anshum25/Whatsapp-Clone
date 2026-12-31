@@ -71,6 +71,15 @@ from zerver.views.invite import (
     revoke_user_invite,
 )
 from zerver.views.llms_txt import llms_txt
+from zerver.views.meetings import (
+    cancel_meeting,
+    create_meeting,
+    end_meeting,
+    get_meetings,
+    join_meeting,
+    respond_to_meeting,
+    update_meeting,
+)
 from zerver.views.message_edit import (
     delete_message_backend,
     get_message_edit_history,
@@ -407,6 +416,32 @@ v1_api_and_json_patterns = [
         "saved_snippets/<int:saved_snippet_id>",
         DELETE=delete_saved_snippet,
         PATCH=edit_saved_snippet,
+    ),
+    # meetings -> zerver.views.meetings
+    rest_path(
+        "meetings",
+        GET=(get_meetings, {"intentionally_undocumented"}),
+        POST=(create_meeting, {"intentionally_undocumented"}),
+    ),
+    rest_path(
+        "meetings/<int:meeting_id>",
+        PATCH=(update_meeting, {"intentionally_undocumented"}),
+    ),
+    rest_path(
+        "meetings/<int:meeting_id>/cancel",
+        POST=(cancel_meeting, {"intentionally_undocumented"}),
+    ),
+    rest_path(
+        "meetings/<int:meeting_id>/end",
+        POST=(end_meeting, {"intentionally_undocumented"}),
+    ),
+    rest_path(
+        "meetings/<int:meeting_id>/response",
+        POST=(respond_to_meeting, {"intentionally_undocumented"}),
+    ),
+    rest_path(
+        "meetings/<int:meeting_id>/join",
+        POST=(join_meeting, {"intentionally_undocumented"}),
     ),
     rest_path("reminders", GET=fetch_reminders, POST=create_reminders_message_backend),
     rest_path(

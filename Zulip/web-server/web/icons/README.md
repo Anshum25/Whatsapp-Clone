@@ -17,6 +17,7 @@ arrow-down-left.svg
 arrow-up-right.svg
 bold.svg
 bot.svg
+broadcast.svg
 browse-channels.svg
 compose-scroll-left.svg
 compose-scroll-right.svg

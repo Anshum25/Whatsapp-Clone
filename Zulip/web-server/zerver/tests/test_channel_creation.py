@@ -1,3 +1,4 @@
+from collections.abc import Mapping
 from unittest import mock
 
 import orjson
@@ -1500,3 +1501,140 @@ class TestCreateStreams(ZulipTestCase):
         self.assert_json_success(result)
         stream = get_stream("new_stream4", realm)
         self.assertEqual(stream.default_code_block_language, "rust")
+
+
+class TestCreateBroadcastChannel(ZulipTestCase):
+    def create_broadcast_channel(
+        self, creator: UserProfile, name: str, extra_post_data: Mapping[str, str] = {}
+    ) -> Stream:
+        result = self.create_channel_via_post(
+            creator, name=name, extra_post_data={"is_broadcast": "true", **extra_post_data}
+        )
+        self.assert_json_success(result)
+        return get_stream(name, creator.realm)
+
+    def test_create_broadcast_channel(self) -> None:
+        iago = self.example_user("iago")
+        channel = self.create_broadcast_channel(iago, "news")
+
+        self.assertTrue(channel.is_broadcast)
+        self.assertEqual(channel.topics_policy, StreamTopicsPolicyEnum.empty_topic_only.value)
+        self.assertEqual(
+            list(channel.can_send_message_group.direct_members.values_list("id", flat=True)),
+            [iago.id],
+        )
+        self.assertFalse(channel.can_send_message_group.direct_subgroups.exists())
+
+        result = self.create_channel_via_post(iago, name="a group")
+        self.assert_json_success(result)
+        self.assertFalse(get_stream("a group", iago.realm).is_broadcast)
+
+    def test_only_creator_can_post(self) -> None:
+        iago = self.example_user("iago")
+        hamlet = self.example_user("hamlet")
+        self.create_broadcast_channel(iago, "news")
+        self.assert_json_success(self.subscribe_via_post(hamlet, ["news"]))
+
+        message_id = self.send_stream_message(iago, "news", "We are open", topic_name="")
+        self.assertTrue(
+            UserMessage.objects.filter(user_profile=hamlet, message_id=message_id).exists()
+        )
+
+        with self.assertRaisesRegex(JsonableError, "You do not have permission to post"):
+            self.send_stream_message(hamlet, "news", "Hello", topic_name="")
+
+        self.login_user(hamlet)
+        result = self.client_post(f"/json/messages/{message_id}/reactions", {"emoji_name": "smile"})
+        self.assert_json_success(result)
+
+    def test_custom_posting_permission(self) -> None:
+        iago = self.example_user("iago")
+        hamlet = self.example_user("hamlet")
+        self.create_broadcast_channel(
+            iago,
+            "news",
+            {
+                "can_send_message_group": orjson.dumps(
+                    {"direct_members": [iago.id, hamlet.id], "direct_subgroups": []}
+                ).decode()
+            },
+        )
+        self.assert_json_success(self.subscribe_via_post(hamlet, ["news"]))
+        self.send_stream_message(hamlet, "news", "From a second author", topic_name="")
+
+    def test_no_automated_notices(self) -> None:
+        iago = self.example_user("iago")
+        channel = self.create_broadcast_channel(iago, "news")
+        self.login_user(iago)
+        result = self.client_patch(
+            f"/json/streams/{channel.id}", {"description": "Company announcements"}
+        )
+        self.assert_json_success(result)
+        result = self.client_patch(f"/json/streams/{channel.id}", {"new_name": "company news"})
+        self.assert_json_success(result)
+
+        self.assertFalse(Message.objects.filter(recipient=channel.recipient).exists())
+
+    def test_broadcast_channels_must_be_public(self) -> None:
+        iago = self.example_user("iago")
+        for invite_only, is_web_public in ((True, False), (False, True)):
+            result = self.create_channel_via_post(
+                iago,
+                name="news",
+                extra_post_data={"is_broadcast": "true"},
+                invite_only=invite_only,
+                is_web_public=is_web_public,
+            )
+            self.assert_json_error(result, "Broadcast channels must be public.")
+
+        channel = self.create_broadcast_channel(iago, "news")
+        self.login_user(iago)
+        for data in ({"is_private": "true"}, {"is_web_public": "true"}):
+            result = self.client_patch(f"/json/streams/{channel.id}", data)
+            self.assert_json_error(result, "Broadcast channels must be public.")
+
+    def test_broadcast_channels_have_no_topics(self) -> None:
+        iago = self.example_user("iago")
+        channel = self.create_broadcast_channel(iago, "news")
+        self.login_user(iago)
+        result = self.client_patch(
+            f"/json/streams/{channel.id}", {"topics_policy": "allow_empty_topic"}
+        )
+        self.assert_json_error(result, "Broadcast channels do not have topics.")
+        result = self.client_patch(
+            f"/json/streams/{channel.id}", {"topics_policy": "empty_topic_only"}
+        )
+        self.assert_json_success(result)
+
+    def test_creation_permission(self) -> None:
+        iago = self.example_user("iago")
+        hamlet = self.example_user("hamlet")
+        administrators_group = NamedUserGroup.objects.get(
+            name=SystemGroups.ADMINISTRATORS, realm_for_sharding=iago.realm, is_system_group=True
+        )
+        do_change_realm_permission_group_setting(
+            iago.realm,
+            "can_create_public_channel_group",
+            administrators_group,
+            acting_user=None,
+        )
+        result = self.create_channel_via_post(
+            hamlet, name="news", extra_post_data={"is_broadcast": "true"}
+        )
+        self.assert_json_error(result, "Insufficient permission")
+        self.create_broadcast_channel(self.example_user("iago"), "news")
+
+    def test_is_broadcast_in_api(self) -> None:
+        iago = self.example_user("iago")
+        with self.capture_send_event_calls(expected_num_events=3) as events:
+            channel = self.create_broadcast_channel(iago, "news")
+        self.assertEqual(events[0]["event"]["op"], "create")
+        self.assertTrue(events[0]["event"]["streams"][0]["is_broadcast"])
+
+        self.login("hamlet")
+        response = self.assert_json_success(self.client_get("/json/streams"))
+        is_broadcast = {
+            stream["stream_id"]: stream["is_broadcast"] for stream in response["streams"]
+        }
+        self.assertTrue(is_broadcast[channel.id])
+        self.assertEqual(sum(is_broadcast.values()), 1)

@@ -158,6 +158,10 @@ export function initialize(): void {
             return true;
         }
 
+        if ($target.closest(".nv-meeting-card").length > 0) {
+            return true;
+        }
+
         // Allow toggling of tasks in todo widget
         if (
             $target.is(".todo-widget label.checkbox") ||

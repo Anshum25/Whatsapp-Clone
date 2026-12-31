@@ -1812,6 +1812,9 @@ def apply_event(
         # from scratch.  Definitely don't need to re-query everything,
         # but this case is likely rare enough that it's reasonable to do so.
         state["raw_recent_private_conversations"] = get_recent_private_conversations(user_profile)
+    elif event["type"] == "meeting":
+        # Clients fetch meetings with a separate request
+        pass
     elif event["type"] == "reaction":
         # The client will get the message with the reactions directly
         pass

@@ -324,6 +324,9 @@ def update_stream_backend(
     )
     user_group_membership_details = UserGroupMembershipDetails(user_recursive_group_ids=None)
 
+    if stream.is_broadcast and (is_private or is_web_public):
+        raise JsonableError(_("Broadcast channels must be public."))
+
     # Validate that the proposed state for permissions settings is permitted.
     if is_private is not None:
         proposed_is_private = is_private
@@ -399,6 +402,11 @@ def update_stream_backend(
 
     validated_topics_policy = validate_topics_policy(topics_policy, user_profile, stream)
     if validated_topics_policy is not None:
+        if (
+            stream.is_broadcast
+            and validated_topics_policy != StreamTopicsPolicyEnum.empty_topic_only
+        ):
+            raise JsonableError(_("Broadcast channels do not have topics."))
         do_set_stream_property(stream, "topics_policy", validated_topics_policy.value, user_profile)
 
     system_groups_name_dict = get_role_based_system_groups_dict(user_profile.realm)
@@ -702,6 +710,7 @@ def create_channel(
     folder_id: Json[int] | None = None,
     history_public_to_subscribers: Json[bool] | None = None,
     invite_only: Json[bool] = False,
+    is_broadcast: Json[bool] = False,
     is_web_public: Json[bool] = False,
     is_default_stream: Json[bool] = False,
     message_retention_days: Json[str] | Json[int] = RETENTION_DEFAULT,
@@ -710,6 +719,15 @@ def create_channel(
     topics_policy: Json[TopicsPolicy] = None,
 ) -> HttpResponse:
     realm = user_profile.realm
+
+    if is_broadcast:
+        if invite_only or is_web_public:
+            raise JsonableError(_("Broadcast channels must be public."))
+        if can_send_message_group is None:
+            can_send_message_group = UserGroupMembersData(
+                direct_members=[user_profile.id], direct_subgroups=[]
+            )
+
     request_settings_dict = locals()
 
     check_stream_name_available(realm, name)
@@ -729,6 +747,8 @@ def create_channel(
     validated_topics_policy = validate_topics_policy(topics_policy, user_profile)
     if validated_topics_policy is not None:
         topics_policy_value = validated_topics_policy.value
+    if is_broadcast:
+        topics_policy_value = StreamTopicsPolicyEnum.empty_topic_only.value
 
     is_subscribing_other_users = False
     if len(subscribers) > 0 and not all(user_id == user_profile.id for user_id in subscribers):
@@ -762,6 +782,7 @@ def create_channel(
         invite_only=invite_only,
         history_public_to_subscribers=history_public_to_subscribers,
         is_web_public=is_web_public,
+        is_broadcast=is_broadcast,
         message_retention_days=parsed_message_retention_days,
         default_push_notifications=default_push_notifications,
         default_code_block_language=default_code_block_language,
@@ -1140,6 +1161,9 @@ def send_user_subscribed_and_new_channel_notifications(
     if len(created_streams) > 0:
         sender = get_system_bot(settings.NOTIFICATION_BOT, user_profile.realm_id)
         for stream in created_streams:
+            # Followers of a broadcast channel only see what its admins post.
+            if stream.is_broadcast:
+                continue
             with override_language(stream.realm.default_language):
                 if stream.description == "":
                     stream_description = "*" + _("No description.") + "*"

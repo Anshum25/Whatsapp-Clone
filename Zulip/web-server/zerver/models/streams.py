@@ -85,6 +85,10 @@ class Stream(models.Model):
     # Whether this stream's content should be published by the web-public archive features
     is_web_public = models.BooleanField(default=False)
 
+    # Whether this is a one-way channel that people follow, rather than a
+    # group chat. Chosen when the channel is created, and never changed.
+    is_broadcast = models.BooleanField(default=False, db_default=False)
+
     # These values are used to map the can_send_message_group setting value
     # to the corresponding stream_post_policy value for legacy API clients
     # in get_stream_post_policy_value_based_on_group_setting defined in
@@ -280,6 +284,7 @@ class Stream(models.Model):
         "history_public_to_subscribers",
         "id",
         "invite_only",
+        "is_broadcast",
         "is_web_public",
         "message_retention_days",
         "name",

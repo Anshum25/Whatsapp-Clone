@@ -15,6 +15,8 @@ from zerver.models.groups import UserGroup as UserGroup
 from zerver.models.groups import UserGroupMembership as UserGroupMembership
 from zerver.models.idempotent_requests import IdempotentRequest as IdempotentRequest
 from zerver.models.linkifiers import RealmFilter as RealmFilter
+from zerver.models.meetings import Meeting as Meeting
+from zerver.models.meetings import MeetingInvitee as MeetingInvitee
 from zerver.models.messages import AbstractAttachment as AbstractAttachment
 from zerver.models.messages import AbstractEmoji as AbstractEmoji
 from zerver.models.messages import AbstractMessage as AbstractMessage

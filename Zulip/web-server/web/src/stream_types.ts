@@ -56,6 +56,7 @@ export const stream_schema = z.object({
     invite_only: z.boolean(),
     is_announcement_only: z.boolean(),
     is_archived: z.boolean(),
+    is_broadcast: z.boolean(),
     is_recently_active: z.boolean(),
     is_web_public: z.boolean(),
     message_retention_days: z.nullable(z.number()),

@@ -30,6 +30,7 @@ import 'connectivity.dart';
 import 'database.dart';
 import 'emoji.dart';
 import 'localizations.dart';
+import 'meeting.dart';
 import 'message.dart';
 import 'presence.dart';
 import 'push_device.dart';
@@ -722,6 +723,7 @@ class PerAccountStore extends PerAccountStoreBase with
         devices: initialSnapshot.devices ?? {}),
       savedSnippets: SavedSnippetStoreImpl(core: core,
         savedSnippets: initialSnapshot.savedSnippets ?? []),
+      meetings: Meetings(core: core),
       typingNotifier: TypingNotifier(realm: realm),
       users: users,
       typingStatus: TypingStatus(realm: realm),
@@ -747,6 +749,7 @@ class PerAccountStore extends PerAccountStoreBase with
     required this.userSettings,
     required this.pushDevices,
     required this._savedSnippets,
+    required this.meetings,
     required this.typingNotifier,
     required this._users,
     required this.typingStatus,
@@ -817,6 +820,8 @@ class PerAccountStore extends PerAccountStoreBase with
   @override
   Map<int, SavedSnippet> get savedSnippets => _savedSnippets.savedSnippets;
   final SavedSnippetStoreImpl _savedSnippets;
+
+  final Meetings meetings;
 
   final TypingNotifier typingNotifier;
 
@@ -908,6 +913,7 @@ class PerAccountStore extends PerAccountStoreBase with
     typingStatus.dispose();
     typingNotifier.dispose();
     pushDevices.dispose();
+    meetings.dispose();
     updateMachine?.dispose();
     connection.close();
     _disposed = true;
@@ -996,6 +1002,10 @@ class PerAccountStore extends PerAccountStoreBase with
         _savedSnippets.handleSavedSnippetsEvent(event);
         notifyListeners();
 
+      case MeetingEvent():
+        assert(debugLog('server event: meeting/${event.op}'));
+        meetings.handleMeetingEvent(event);
+
       case ChannelEvent():
         assert(debugLog("server event: stream/${event.op}"));
         if (event is ChannelDeleteEvent) {
@@ -1019,6 +1029,9 @@ class PerAccountStore extends PerAccountStoreBase with
         }
         // Update _channels last, so other handlers can compare to the old value.
         _channels.handleSubscriptionEvent(event);
+        if (event is SubscriptionAddEvent || event is SubscriptionRemoveEvent) {
+          meetings.handleSubscriptionsChanged();
+        }
         notifyListeners();
 
       case ChannelFolderEvent():

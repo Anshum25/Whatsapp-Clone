@@ -1,0 +1,29 @@
+{{#each sections}}
+<h2 class="nv-section">{{title}}</h2>
+{{#each meetings}}
+<div class="nv-suggestion">
+    <button type="button" class="nv-row nv-meeting-open" data-meeting-id="{{meeting_id}}">
+        <span class="nv-avatar nv-solid" aria-hidden="true"><i class="zulip-icon {{#if is_video}}zulip-icon-video-call{{else}}zulip-icon-voice-call{{/if}}"></i></span>
+        <span class="nv-body">
+            <span class="nv-line">
+                <span class="nv-name{{#if is_canceled}} nv-meeting-canceled{{/if}}">{{title}}</span>
+                {{#unless can_join}}
+                {{#if status_label}}
+                <span class="nv-meeting-status">{{status_label}}</span>
+                {{else if needs_answer}}
+                <span class="nv-meeting-status nv-meeting-live">{{t 'New' }}</span>
+                {{/if}}
+                {{/unless}}
+            </span>
+            <span class="nv-meeting-detail">{{time_label}}</span>
+            <span class="nv-preview">{{invited_label}}</span>
+        </span>
+    </button>
+    {{#if can_join}}
+    <button type="button" class="nv-meeting-join" data-meeting-id="{{meeting_id}}" aria-label="{{t 'Join {title}' }}">{{t 'Join' }}</button>
+    {{/if}}
+</div>
+{{/each}}
+{{else}}
+<div class="nv-empty">{{empty_text}}</div>
+{{/each}}

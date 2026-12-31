@@ -41,6 +41,8 @@ from zerver.lib.event_types import (
     HeartbeatEvent,
     InvitesChangedEvent,
     LegacyPresenceEvent,
+    MeetingRemoveEvent,
+    MeetingUpdateEvent,
     MessageEvent,
     ModernPresenceEvent,
     MutedTopicsEvent,
@@ -181,6 +183,8 @@ check_draft_remove = make_checker(DraftsRemoveEvent)
 check_draft_update = make_checker(DraftsUpdateEvent)
 check_heartbeat = make_checker(HeartbeatEvent)
 check_invites_changed = make_checker(InvitesChangedEvent)
+check_meeting_remove = make_checker(MeetingRemoveEvent)
+check_meeting_update = make_checker(MeetingUpdateEvent)
 check_message = make_checker(MessageEvent)
 check_muted_users = make_checker(MutedUsersEvent)
 check_navigation_view_add = make_checker(NavigationViewAddEvent)

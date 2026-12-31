@@ -510,7 +510,8 @@ abstract class _MessageListAppBar {
         break;
     }
 
-    if (callTarget is SendableNarrow) {
+    if (callTarget is SendableNarrow &&
+        !(callTarget is TopicNarrow && store.subscriptions[callTarget.channelId]?.isBroadcast == true)) {
       actions.addAll([
         if (!Platform.isIOS)
           for (final voice in [true, false])

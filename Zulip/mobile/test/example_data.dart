@@ -6,6 +6,7 @@ import 'package:zulip/api/core.dart';
 import 'package:zulip/api/exception.dart';
 import 'package:zulip/api/model/events.dart';
 import 'package:zulip/api/model/initial_snapshot.dart';
+import 'package:zulip/api/model/meeting.dart';
 import 'package:zulip/api/model/model.dart';
 import 'package:zulip/api/model/submessage.dart';
 import 'package:zulip/api/route/messages.dart';
@@ -488,6 +489,61 @@ SavedSnippet savedSnippet({
   );
 }
 
+int _nextMeetingId() => _lastMeetingId++;
+int _lastMeetingId = 1;
+
+/// Construct an example meeting.
+///
+/// By default this is organized by [otherUser],
+/// with [selfUser] invited and not having answered.
+Meeting meeting({
+  int? id,
+  int? organizerId,
+  ZulipStream? channel,
+  String? title,
+  String? description,
+  bool? isVideo,
+  MeetingStatus? status,
+  int? startTime,
+  int? durationMinutes,
+  MeetingRepeat? repeat,
+  int? opensAt,
+  int? closesAt,
+  List<MeetingInvitee>? invitees,
+}) {
+  _checkPositive(id, 'meeting ID');
+  startTime ??= utcTimestamp() + 24 * 60 * 60;
+  durationMinutes ??= 30;
+  return Meeting(
+    id: id ?? _nextMeetingId(),
+    organizerId: organizerId ?? otherUser.userId,
+    channelId: channel?.streamId,
+    title: title ?? 'A meeting',
+    description: description ?? '',
+    isVideo: isVideo ?? true,
+    status: status ?? MeetingStatus.scheduled,
+    startTime: startTime,
+    durationMinutes: durationMinutes,
+    repeat: repeat ?? MeetingRepeat.never,
+    timezone: 'Asia/Kolkata',
+    opensAt: opensAt ?? startTime - 10 * 60,
+    closesAt: closesAt ?? startTime + durationMinutes * 60 + 60 * 60,
+    invitees: invitees ?? [meetingInvitee()],
+  );
+}
+
+MeetingInvitee meetingInvitee({
+  int? userId,
+  MeetingResponse? response,
+  bool? invitedDirectly,
+}) {
+  return MeetingInvitee(
+    userId: userId ?? selfUser.userId,
+    response: response ?? MeetingResponse.pending,
+    invitedDirectly: invitedDirectly ?? true,
+  );
+}
+
 //|//////////////////////////////////////////////////////////////
 // Streams and subscriptions.
 //
@@ -524,6 +580,7 @@ ZulipStream stream({
   GroupSettingValue? canSendMessageGroup,
   GroupSettingValue? canSubscribeGroup,
   bool? isRecentlyActive,
+  bool? isBroadcast,
   int? streamWeeklyTraffic,
 }) {
   if (channelPostPolicy == null) {
@@ -558,6 +615,7 @@ ZulipStream stream({
     canSendMessageGroup: canSendMessageGroup,
     canSubscribeGroup: canSubscribeGroup ?? GroupSettingValueNamed(nobodyGroup.id),
     isRecentlyActive: isRecentlyActive ?? true,
+    isBroadcast: isBroadcast,
     streamWeeklyTraffic: streamWeeklyTraffic,
   );
 }
@@ -605,6 +663,7 @@ Subscription subscription(
     canSendMessageGroup: stream.canSendMessageGroup,
     canSubscribeGroup: stream.canSubscribeGroup,
     isRecentlyActive: stream.isRecentlyActive,
+    isBroadcast: stream.isBroadcast,
     streamWeeklyTraffic: stream.streamWeeklyTraffic,
     desktopNotifications: desktopNotifications ?? false,
     emailNotifications: emailNotifications ?? false,

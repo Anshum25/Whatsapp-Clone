@@ -8,6 +8,7 @@ import 'package:firebase_core/firebase_core.dart' as firebase_core;
 import 'package:firebase_messaging/firebase_messaging.dart' as firebase_messaging;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_timezone/flutter_timezone.dart' as flutter_timezone;
 import 'package:image_picker/image_picker.dart' as image_picker;
 import 'package:image_picker_android/image_picker_android.dart' as image_picker_android;
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart' as image_picker_platform;
@@ -214,6 +215,13 @@ abstract class ZulipBinding {
   /// This is the value [packageInfo] resolved to,
   /// or null if that hasn't resolved yet.
   PackageInfo? get syncPackageInfo;
+
+  /// The device's timezone, as a name from the IANA database,
+  /// via package:flutter_timezone.
+  ///
+  /// The returned Future resolves to null if an error is
+  /// encountered while fetching the data.
+  Future<String?> getLocalTimezone();
 
   /// Get the singleton for `package:sodium` aka libsodium,
   /// used for cryptography.
@@ -612,6 +620,16 @@ class LiveZulipBinding extends ZulipBinding {
       assert(debugLog('Failed to prefetch package info: $e\n$st')); // TODO(log)
     }
     return _syncPackageInfo;
+  }
+
+  @override
+  Future<String?> getLocalTimezone() async {
+    try {
+      return (await flutter_timezone.FlutterTimezone.getLocalTimezone()).identifier;
+    } catch (e, st) {
+      assert(debugLog('Failed to get timezone: $e\n$st')); // TODO(log)
+      return null;
+    }
   }
 
   @override
