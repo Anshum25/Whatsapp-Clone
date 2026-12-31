@@ -213,6 +213,7 @@ async function render_subscriber_list_widget(
     // only ever have one list of subscribers visible at a time.
     subscribers_list_widget = make_list_widget({
         $parent_container,
+        sub,
         name: "stream_subscribers",
         user_ids,
         user_can_remove_subscribers,
@@ -223,11 +224,13 @@ async function render_subscriber_list_widget(
 
 function make_list_widget({
     $parent_container,
+    sub,
     name,
     user_ids,
     user_can_remove_subscribers,
 }: {
     $parent_container: JQuery;
+    sub: StreamSubscription;
     name: string;
     user_ids: number[];
     user_can_remove_subscribers: boolean;
