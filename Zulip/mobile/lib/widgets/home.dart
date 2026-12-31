@@ -19,6 +19,7 @@ import 'icons.dart';
 import 'image.dart';
 import 'inbox.dart';
 import 'inset_shadow.dart';
+import 'meetings.dart';
 import 'message_list.dart';
 import 'nivasky_chats.dart';
 import 'page.dart';
@@ -37,6 +38,7 @@ enum _HomePageTab {
   inbox,
   channels,
   directMessages,
+  meetings,
 }
 
 class HomePage extends StatefulWidget {
@@ -95,6 +97,8 @@ class _HomePageState extends State<HomePage> {
         return zulipLocalizations.channelsPageTitle;
       case _HomePageTab.directMessages:
         return zulipLocalizations.recentDmConversationsPageTitle;
+      case _HomePageTab.meetings:
+        return zulipLocalizations.meetingsPageTitle;
     }
   }
 
@@ -112,18 +116,21 @@ class _HomePageState extends State<HomePage> {
         ];
       case .channels:
       case .directMessages:
+      case .meetings:
         return null;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    const pageBodies = [
-      (_HomePageTab.chats,          NivaskyChats()),
-      (_HomePageTab.inbox,          InboxPageBody()),
-      (_HomePageTab.channels,       SubscriptionListPageBody()),
+    final pageBodies = [
+      (_HomePageTab.chats,          const NivaskyChats()),
+      (_HomePageTab.inbox,          const InboxPageBody()),
+      (_HomePageTab.channels,       const SubscriptionListPageBody()),
       // TODO(#1094): Users
-      (_HomePageTab.directMessages, RecentDmConversationsPageBody()),
+      (_HomePageTab.directMessages, const RecentDmConversationsPageBody()),
+      (_HomePageTab.meetings,
+        MeetingsPageBody(isShown: _tab.value == _HomePageTab.meetings)),
     ];
 
     return Scaffold(
@@ -197,6 +204,9 @@ class _BottomNavBar extends StatelessWidget {
       _button(tab: _HomePageTab.directMessages,
         icon: ZulipIcons.two_person,
         label: zulipLocalizations.recentDmConversationsPageShortLabel),
+      _button(tab: _HomePageTab.meetings,
+        icon: Icons.event,
+        label: zulipLocalizations.meetingsPageTitle),
       _NavigationBarButton(icon: ZulipIcons.menu,
         label: zulipLocalizations.navBarMenuLabel,
         selected: false,

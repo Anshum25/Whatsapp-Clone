@@ -491,6 +491,26 @@ void main() {
     });
   });
 
+  group('parseInternalLink meeting links', () {
+    for (final (url, expected) in [
+      ('/#meetings/7',   7),
+      ('/#meetings/',    null),
+      ('/#meetings/abc', null),
+      ('/#meetings/7/8', null),
+    ]) {
+      test('$url -> $expected', () async {
+        final store = eg.store();
+        final result = parseInternalLink(store.tryResolveUrl(url)!, store);
+        if (expected == null) {
+          check(result).isNull();
+        } else {
+          check(result).isA<MeetingLink>()
+            .has((link) => link.meetingId, 'meetingId').equals(expected);
+        }
+      });
+    }
+  });
+
   group('parseInternalLink edge cases', () {
     void testExpectedChannelNarrow(String testCase, int? streamId) {
       final channelNarrow = (streamId != null) ? ChannelNarrow(streamId) : null;

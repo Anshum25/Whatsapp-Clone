@@ -1,0 +1,12 @@
+<div class="nv-meeting-actions">
+    {{#if can_respond}}
+    <span class="nv-meeting-answers" role="group" aria-label="{{t 'Your answer' }}">
+        <button type="button" class="nv-meeting-answer" data-meeting-id="{{meeting_id}}" data-response="accepted" aria-pressed="{{#if accepted}}true{{else}}false{{/if}}">{{t 'Accept' }}</button>
+        <button type="button" class="nv-meeting-answer" data-meeting-id="{{meeting_id}}" data-response="maybe" aria-pressed="{{#if maybe}}true{{else}}false{{/if}}">{{t 'Maybe' }}</button>
+        <button type="button" class="nv-meeting-answer" data-meeting-id="{{meeting_id}}" data-response="declined" aria-pressed="{{#if declined}}true{{else}}false{{/if}}">{{t 'Decline' }}</button>
+    </span>
+    {{/if}}
+    {{#if can_join}}
+    <button type="button" class="nv-meeting-join" data-meeting-id="{{meeting_id}}">{{t 'Join' }}</button>
+    {{/if}}
+</div>

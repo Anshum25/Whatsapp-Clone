@@ -1,4 +1,6 @@
-{{#if stream_settings_link}}
+{{#if broadcast_channel}}
+{{> nivasky_channel_header broadcast_channel}}
+{{else if stream_settings_link}}
 <a class="message-header-channel-button tippy-zulip-delayed-tooltip" role="button" tabindex="0" aria-haspopup="true" data-stream-id="{{stream.stream_id}}" data-tippy-content="{{t 'Group actions' }}" data-tippy-placement="bottom">
     {{> navbar_icon_and_title . }}
 </a>
@@ -26,4 +28,9 @@
         {{/if}}
     </span>
 {{/if}}
+{{/if}}
+{{#if can_start_meeting}}
+<button type="button" class="nv-icon-button nv-meeting-from-chat tippy-zulip-delayed-tooltip" aria-label="{{t 'New meeting' }}" data-tippy-content="{{t 'New meeting' }}" data-tippy-placement="bottom">
+    <i class="zulip-icon zulip-icon-video-call" aria-hidden="true"></i>
+</button>
 {{/if}}

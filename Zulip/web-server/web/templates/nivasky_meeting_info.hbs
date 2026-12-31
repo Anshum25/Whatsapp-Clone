@@ -1,0 +1,51 @@
+<div class="nv-meeting-info-top">
+    <span class="nv-avatar nv-solid" aria-hidden="true"><i class="zulip-icon {{#if is_video}}zulip-icon-video-call{{else}}zulip-icon-voice-call{{/if}}"></i></span>
+    <div class="nv-meeting-text">
+        <strong class="nv-meeting-title{{#if is_canceled}} nv-meeting-canceled{{/if}}">{{title}}</strong>
+        <span class="nv-meeting-detail">{{time_label}}</span>
+        {{#if repeat_label}}
+        <span class="nv-meeting-detail">{{repeat_label}}</span>
+        {{/if}}
+        {{#if status_label}}
+        <span class="nv-meeting-status{{#if is_live}} nv-meeting-live{{/if}}">{{status_label}}</span>
+        {{/if}}
+    </div>
+</div>
+{{> nivasky_meeting_actions . }}
+{{#if join_hint}}
+<p class="nv-channel-hint">{{join_hint}}</p>
+{{/if}}
+{{#if description}}
+<p class="nv-meeting-notes">{{description}}</p>
+{{/if}}
+<h2 class="nv-meeting-heading">{{going_label}}</h2>
+{{#if group_name}}
+<p class="nv-channel-hint">{{t 'Everyone in {group_name} is invited. People from the group are listed here after they answer.' }}</p>
+{{/if}}
+<ul class="nv-meeting-people">
+    {{#each attendees}}
+    <li class="nv-meeting-person">
+        <span class="nv-avatar" data-tint="{{tint}}" aria-hidden="true">{{initial}}{{#if avatar_url}}<img class="nv-photo" src="{{avatar_url}}" alt="" />{{/if}}</span>
+        <span class="nv-name">{{name}}</span>
+        <span class="nv-meeting-detail">{{response_label}}</span>
+    </li>
+    {{/each}}
+</ul>
+<div class="nv-channel-info-actions">
+    <button type="button" class="nv-row nv-meeting-copy-link" data-meeting-id="{{meeting_id}}"><i class="zulip-icon zulip-icon-link-alt" aria-hidden="true"></i><span class="nv-name">{{t 'Copy meeting link' }}</span></button>
+    {{#unless is_over}}
+    <button type="button" class="nv-row nv-meeting-calendar" data-meeting-id="{{meeting_id}}"><i class="zulip-icon zulip-icon-calendar" aria-hidden="true"></i><span class="nv-name">{{t 'Add to calendar' }}</span></button>
+    {{/unless}}
+    {{#if can_change}}
+    <button type="button" class="nv-row nv-meeting-edit" data-meeting-id="{{meeting_id}}"><i class="zulip-icon zulip-icon-edit" aria-hidden="true"></i><span class="nv-name">{{t 'Edit or reschedule' }}</span></button>
+    {{#if can_join}}
+    <button type="button" class="nv-row nv-meeting-end" data-meeting-id="{{meeting_id}}"><i class="zulip-icon zulip-icon-check" aria-hidden="true"></i><span class="nv-name">{{t 'Mark as finished' }}</span></button>
+    {{/if}}
+    {{#if repeat_label}}
+    <button type="button" class="nv-row nv-danger nv-meeting-skip" data-meeting-id="{{meeting_id}}"><i class="zulip-icon zulip-icon-calendar-clock" aria-hidden="true"></i><span class="nv-name">{{t 'Cancel only this meeting' }}</span></button>
+    <button type="button" class="nv-row nv-danger nv-meeting-cancel" data-meeting-id="{{meeting_id}}"><i class="zulip-icon zulip-icon-trash" aria-hidden="true"></i><span class="nv-name">{{t 'Cancel all repeats' }}</span></button>
+    {{else}}
+    <button type="button" class="nv-row nv-danger nv-meeting-cancel" data-meeting-id="{{meeting_id}}"><i class="zulip-icon zulip-icon-trash" aria-hidden="true"></i><span class="nv-name">{{t 'Cancel meeting' }}</span></button>
+    {{/if}}
+    {{/if}}
+</div>

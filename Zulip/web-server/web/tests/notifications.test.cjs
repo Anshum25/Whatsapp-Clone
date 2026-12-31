@@ -398,6 +398,12 @@ test("basic_notifications", () => {
     const $katex_stub = $.set_results("katex-stub", []);
     $("<div>").set_find_results(".emoji", $emoji_stub);
     $("<div>").set_find_results("span.katex", $katex_stub);
+    const $time = $.create("time-stub");
+    const time = {dateTime: "2026-01-02T03:04:00Z", to_$: () => $time};
+    const $invalid_time = $.create("invalid-time-stub");
+    $invalid_time.text("someday");
+    const invalid_time = {dateTime: "someday", to_$: () => $invalid_time};
+    $("<div>").set_find_results("time", $.set_results("times-stub", [time, invalid_time]));
     $("<div>").set_children([]);
 
     let n; // Object for storing all notification data for assertions.
@@ -559,6 +565,10 @@ test("basic_notifications", () => {
     assert.equal(n.has("test:Notification Bot"), true);
     assert.equal(n.size, 1);
     desktop_notifications.close_notification(test_notification_message.id);
+
+    // Times are shown in the user's timezone.
+    assert.equal($time.text(), "Fri, Jan 2, 2026, 3:04 AM");
+    assert.equal($invalid_time.text(), "someday");
 
     // Without the browser's permission, no notification is shown.
     StubNotification.permission = "denied";

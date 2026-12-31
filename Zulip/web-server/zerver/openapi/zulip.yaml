@@ -828,6 +828,7 @@ paths:
                                         "description": "",
                                         "rendered_description": "",
                                         "invite_only": false,
+                                        "is_broadcast": false,
                                         "is_web_public": false,
                                         "stream_post_policy": 1,
                                         "history_public_to_subscribers": true,
@@ -1617,6 +1618,7 @@ paths:
                                         "date_created": 1691057093,
                                         "creator_id": 11,
                                         "invite_only": true,
+                                        "is_broadcast": false,
                                         "is_web_public": false,
                                         "stream_post_policy": 1,
                                         "history_public_to_subscribers": false,
@@ -6431,6 +6433,80 @@ paths:
                                   "op": "remove",
                                   "fragment": "narrow/is/mentioned",
                                 }
+                            - type: object
+                              additionalProperties: false
+                              description: |
+                                Event sent to everyone who can see a meeting when it is created
+                                or changed, or when someone responds to the invitation.
+
+                                **Changes**: New in Zulip 14.0 (feature level ZF-3e9a52).
+                              properties:
+                                id:
+                                  $ref: "#/components/schemas/EventIdSchema"
+                                type:
+                                  allOf:
+                                    - $ref: "#/components/schemas/EventTypeSchema"
+                                    - enum:
+                                        - meeting
+                                op:
+                                  type: string
+                                  enum:
+                                    - update
+                                meeting:
+                                  $ref: "#/components/schemas/Meeting"
+                              example:
+                                {
+                                  "type": "meeting",
+                                  "op": "update",
+                                  "meeting":
+                                    {
+                                      "id": 1,
+                                      "organizer_id": 10,
+                                      "stream_id": null,
+                                      "title": "Weekly review",
+                                      "description": "",
+                                      "is_video": true,
+                                      "status": "scheduled",
+                                      "start_time": 1799226000,
+                                      "duration_minutes": 30,
+                                      "repeat": "weekly",
+                                      "timezone": "Asia/Kolkata",
+                                      "opens_at": 1799225400,
+                                      "closes_at": 1799231400,
+                                      "invitees":
+                                        [
+                                          {
+                                            "user_id": 11,
+                                            "response": "accepted",
+                                            "invited_directly": true,
+                                          },
+                                        ],
+                                    },
+                                }
+                            - type: object
+                              additionalProperties: false
+                              description: |
+                                Event sent to users who can no longer see a meeting because
+                                they are no longer invited to it.
+
+                                **Changes**: New in Zulip 14.0 (feature level ZF-3e9a52).
+                              properties:
+                                id:
+                                  $ref: "#/components/schemas/EventIdSchema"
+                                type:
+                                  allOf:
+                                    - $ref: "#/components/schemas/EventTypeSchema"
+                                    - enum:
+                                        - meeting
+                                op:
+                                  type: string
+                                  enum:
+                                    - remove
+                                meeting_id:
+                                  type: integer
+                                  description: |
+                                    The ID of the meeting.
+                              example: {"type": "meeting", "op": "remove", "meeting_id": 1}
                             - type: object
                               additionalProperties: false
                               description: |
@@ -19698,6 +19774,7 @@ paths:
                                 stream_id: {}
                                 name: {}
                                 is_archived: {}
+                                is_broadcast: {}
                                 description: {}
                                 date_created: {}
                                 creator_id:
@@ -24878,6 +24955,7 @@ paths:
                                 stream_id: {}
                                 name: {}
                                 is_archived: {}
+                                is_broadcast: {}
                                 description: {}
                                 date_created: {}
                                 creator_id:
@@ -24939,6 +25017,7 @@ paths:
                                 - stream_id
                                 - name
                                 - is_archived
+                                - is_broadcast
                                 - description
                                 - date_created
                                 - creator_id
@@ -24980,6 +25059,7 @@ paths:
                               "is_announcement_only": false,
                               "is_archived": false,
                               "is_default": false,
+                              "is_broadcast": false,
                               "is_web_public": false,
                               "message_retention_days": null,
                               "default_push_notifications": false,
@@ -25006,6 +25086,7 @@ paths:
                               "is_announcement_only": false,
                               "is_archived": false,
                               "is_default": true,
+                              "is_broadcast": false,
                               "is_web_public": false,
                               "message_retention_days": null,
                               "default_push_notifications": false,
@@ -25064,6 +25145,7 @@ paths:
                             "invite_only": false,
                             "is_announcement_only": false,
                             "is_archived": false,
+                            "is_broadcast": false,
                             "is_web_public": false,
                             "message_retention_days": null,
                             "default_push_notifications": false,
@@ -26114,6 +26196,22 @@ paths:
                   type: boolean
                   default: false
                   example: true
+                is_broadcast:
+                  description: |
+                    This parameter determines whether the newly created channel will be
+                    a broadcast channel: a one-way channel that people follow by
+                    subscribing, where by default only the user creating it can post.
+
+                    Broadcast channels must be public. They have a single timeline, so
+                    `topics_policy` is always `"empty_topic_only"`, and they do not
+                    receive automated notices about changes to the channel.
+
+                    Cannot be changed after the channel is created.
+
+                    **Changes**: New in Zulip 14.0 (feature level ZF-b7c4e1).
+                  type: boolean
+                  default: false
+                  example: true
                 is_default_stream:
                   description: |
                     This parameter determines whether the newly created channel will be
@@ -26197,6 +26295,8 @@ paths:
               subscribers:
                 contentType: application/json
               invite_only:
+                contentType: application/json
+              is_broadcast:
                 contentType: application/json
               is_web_public:
                 contentType: application/json
@@ -28201,6 +28301,7 @@ components:
             stream_id: {}
             name: {}
             is_archived: {}
+            is_broadcast: {}
             description: {}
             date_created: {}
             creator_id:
@@ -28252,6 +28353,7 @@ components:
             - stream_id
             - name
             - is_archived
+            - is_broadcast
             - description
             - date_created
             - creator_id
@@ -28290,6 +28392,8 @@ components:
 
             **Changes**: New in Zulip 10.0 (feature level 315).
             Previously, this endpoint never returned archived channels.
+        is_broadcast:
+          $ref: "#/components/schemas/IsBroadcast"
         description:
           type: string
           description: |
@@ -29716,6 +29820,8 @@ components:
             channels. Note that some endpoints will never return archived
             channels unless the client declares explicit support for
             them via the `archived_channels` client capability.
+        is_broadcast:
+          $ref: "#/components/schemas/IsBroadcast"
         subscriber_count:
           type: number
           description: |
@@ -30459,6 +30565,105 @@ components:
             The user-facing name for custom navigation views. Omit this
             field for built-in views.
           example: "Alert Words"
+    Meeting:
+      type: object
+      additionalProperties: false
+      description: |
+        A video or voice meeting.
+      properties:
+        id:
+          type: integer
+          description: |
+            The unique ID of the meeting. A repeating meeting keeps its ID; its
+            finished occurrences are separate meetings with new IDs.
+        organizer_id:
+          type: integer
+          description: |
+            The ID of the user who organizes the meeting.
+        stream_id:
+          type: integer
+          nullable: true
+          description: |
+            The ID of the channel whose subscribers are all invited, or `null`.
+        title:
+          type: string
+          description: |
+            The title of the meeting.
+        description:
+          type: string
+          description: |
+            Notes from the organizer, as plain text.
+        is_video:
+          type: boolean
+          description: |
+            Whether cameras are on when people join.
+        status:
+          type: string
+          enum:
+            - scheduled
+            - canceled
+            - ended
+          description: |
+            A meeting whose `closes_at` has passed is over, even when its status
+            is still `"scheduled"`.
+        start_time:
+          type: integer
+          description: |
+            The UNIX timestamp, in seconds, of the start of the meeting, or of its
+            next occurrence.
+        duration_minutes:
+          type: integer
+          description: |
+            The planned length of the meeting, in minutes.
+        repeat:
+          type: string
+          enum:
+            - never
+            - daily
+            - weekdays
+            - weekly
+            - monthly
+          description: |
+            How often the meeting repeats.
+        timezone:
+          type: string
+          description: |
+            The IANA time zone in which a repeating meeting keeps its local time.
+        opens_at:
+          type: integer
+          description: |
+            The UNIX timestamp, in seconds, from which people can join.
+        closes_at:
+          type: integer
+          description: |
+            The UNIX timestamp, in seconds, from which people can no longer join.
+        invitees:
+          type: array
+          description: |
+            The users who were invited directly, and the subscribers of the channel
+            who have responded.
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              user_id:
+                type: integer
+                description: |
+                  The ID of the user.
+              response:
+                type: string
+                enum:
+                  - pending
+                  - accepted
+                  - maybe
+                  - declined
+                description: |
+                  The user's response to the invitation.
+              invited_directly:
+                type: boolean
+                description: |
+                  Whether the user was invited directly, rather than as a
+                  subscriber of the channel.
     SavedSnippet:
       type: object
       description: |
@@ -31781,6 +31986,16 @@ components:
 
         **Changes**: New in Zulip 13.0 (feature level 507).
       example: true
+    IsBroadcast:
+      type: boolean
+      description: |
+        Whether this is a broadcast channel: a one-way channel that people
+        follow, rather than a group conversation. Clients should show these
+        separately from other channels.
+
+        Cannot be changed after the channel is created.
+
+        **Changes**: New in Zulip 14.0 (feature level ZF-b7c4e1).
     TopicsPolicy:
       type: string
       enum:

@@ -298,6 +298,7 @@ ZulipStream _$ZulipStreamFromJson(Map<String, dynamic> json) => ZulipStream(
       ? null
       : GroupSettingValue.fromJson(json['can_subscribe_group']),
   isRecentlyActive: json['is_recently_active'] as bool?,
+  isBroadcast: json['is_broadcast'] as bool?,
   streamWeeklyTraffic: (json['stream_weekly_traffic'] as num?)?.toInt(),
 );
 
@@ -323,6 +324,7 @@ Map<String, dynamic> _$ZulipStreamToJson(ZulipStream instance) =>
       'can_send_message_group': instance.canSendMessageGroup,
       'can_subscribe_group': instance.canSubscribeGroup,
       'is_recently_active': instance.isRecentlyActive,
+      'is_broadcast': instance.isBroadcast,
       'stream_weekly_traffic': instance.streamWeeklyTraffic,
     };
 
@@ -382,6 +384,7 @@ Subscription _$SubscriptionFromJson(Map<String, dynamic> json) => Subscription(
       ? null
       : GroupSettingValue.fromJson(json['can_subscribe_group']),
   isRecentlyActive: json['is_recently_active'] as bool?,
+  isBroadcast: json['is_broadcast'] as bool?,
   streamWeeklyTraffic: (json['stream_weekly_traffic'] as num?)?.toInt(),
   desktopNotifications: json['desktop_notifications'] as bool?,
   emailNotifications: json['email_notifications'] as bool?,
@@ -415,6 +418,7 @@ Map<String, dynamic> _$SubscriptionToJson(Subscription instance) =>
       'can_send_message_group': instance.canSendMessageGroup,
       'can_subscribe_group': instance.canSubscribeGroup,
       'is_recently_active': instance.isRecentlyActive,
+      'is_broadcast': instance.isBroadcast,
       'stream_weekly_traffic': instance.streamWeeklyTraffic,
       'desktop_notifications': instance.desktopNotifications,
       'email_notifications': instance.emailNotifications,

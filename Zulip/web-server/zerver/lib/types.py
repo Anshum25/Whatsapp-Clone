@@ -189,6 +189,7 @@ class RawStreamDict(TypedDict):
     history_public_to_subscribers: bool
     id: int
     invite_only: bool
+    is_broadcast: bool
     is_recently_active: bool
     is_web_public: bool
     message_retention_days: int | None
@@ -251,6 +252,7 @@ class SubscriptionStreamDict(TypedDict):
     invite_only: bool
     is_announcement_only: bool
     is_archived: bool
+    is_broadcast: bool
     is_muted: bool
     is_recently_active: bool
     is_web_public: bool
@@ -293,6 +295,7 @@ class NeverSubscribedStreamDict(TypedDict):
     invite_only: bool
     is_announcement_only: bool
     is_archived: bool
+    is_broadcast: bool
     is_recently_active: bool
     is_web_public: bool
     message_retention_days: int | None
@@ -334,6 +337,7 @@ class DefaultStreamDict(TypedDict):
     history_public_to_subscribers: bool
     invite_only: bool
     is_archived: bool
+    is_broadcast: bool
     is_recently_active: bool
     is_web_public: bool
     message_retention_days: int | None

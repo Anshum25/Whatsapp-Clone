@@ -171,6 +171,13 @@ class UserUploadLink extends InternalLink {
   final String path;
 }
 
+/// A parsed link to a meeting on a NIVASKY server.
+class MeetingLink extends InternalLink {
+  MeetingLink(this.meetingId, {required super.realmUrl});
+
+  final int meetingId;
+}
+
 /// Try to parse the given URL as a page in this app, on `store`'s realm.
 ///
 /// `url` must already be a result from [PerAccountStore.tryResolveUrl]
@@ -203,6 +210,11 @@ InternalLink? parseInternalLink(Uri url, PerAccountStore store) {
       case 'narrow':
         if (segments.isEmpty || !segments.length.isEven) return null;
         return _interpretNarrowSegments(segments, store);
+      case 'meetings':
+        if (segments.length != 1) return null;
+        final meetingId = int.tryParse(segments.single, radix: 10);
+        if (meetingId == null) return null;
+        return MeetingLink(meetingId, realmUrl: store.realmUrl);
     }
   } else if (url.path.startsWith(UserUploadLink._urlPathPrefix)) {
     return UserUploadLink._tryParse(url.path, store.realmUrl);

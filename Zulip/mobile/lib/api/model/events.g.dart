@@ -527,6 +527,34 @@ Map<String, dynamic> _$SavedSnippetsRemoveEventToJson(
   'saved_snippet_id': instance.savedSnippetId,
 };
 
+MeetingUpdateEvent _$MeetingUpdateEventFromJson(Map<String, dynamic> json) =>
+    MeetingUpdateEvent(
+      id: (json['id'] as num).toInt(),
+      meeting: Meeting.fromJson(json['meeting'] as Map<String, dynamic>),
+    );
+
+Map<String, dynamic> _$MeetingUpdateEventToJson(MeetingUpdateEvent instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'type': instance.type,
+      'op': instance.op,
+      'meeting': instance.meeting,
+    };
+
+MeetingRemoveEvent _$MeetingRemoveEventFromJson(Map<String, dynamic> json) =>
+    MeetingRemoveEvent(
+      id: (json['id'] as num).toInt(),
+      meetingId: (json['meeting_id'] as num).toInt(),
+    );
+
+Map<String, dynamic> _$MeetingRemoveEventToJson(MeetingRemoveEvent instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'type': instance.type,
+      'op': instance.op,
+      'meeting_id': instance.meetingId,
+    };
+
 ChannelCreateEvent _$ChannelCreateEventFromJson(Map<String, dynamic> json) =>
     ChannelCreateEvent(
       id: (json['id'] as num).toInt(),

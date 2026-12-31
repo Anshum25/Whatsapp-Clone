@@ -22,6 +22,9 @@ const message_events = mock_esm("../src/message_events");
 const message_view_header = mock_esm("../src/message_view_header", {
     maybe_rerender_title_area_for_stream: noop,
 });
+mock_esm("../src/nivasky_channels", {
+    handle_channels_changed: noop,
+});
 const overlays = mock_esm("../src/overlays");
 const recent_view_ui = mock_esm("../src/recent_view_ui", {
     complete_rerender: noop,

@@ -34,6 +34,7 @@ exports.make_stream = (opts = {}) => {
         history_public_to_subscribers: true,
         invite_only: false,
         is_announcement_only: false,
+        is_broadcast: false,
         is_muted: false,
         is_web_public: false,
         message_retention_days: null,

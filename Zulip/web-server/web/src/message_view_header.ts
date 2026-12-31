@@ -10,6 +10,8 @@ import * as hash_util from "./hash_util.ts";
 import {$t} from "./i18n.ts";
 import * as inbox_util from "./inbox_util.ts";
 import * as narrow_state from "./narrow_state.ts";
+import * as nivasky_channels_data from "./nivasky_channels_data.ts";
+import * as nivasky_meetings_data from "./nivasky_meetings_data.ts";
 import {page_params} from "./page_params.ts";
 import * as people from "./people.ts";
 import * as popover_menus from "./popover_menus.ts";
@@ -29,6 +31,8 @@ type MessageViewHeaderContext = {
     is_admin?: boolean;
     stream?: StreamSubscription;
     stream_settings_link?: string;
+    broadcast_channel?: nivasky_channels_data.ChannelHeader | undefined;
+    can_start_meeting?: boolean;
 } & (
     | {
           zulip_icon: string;
@@ -146,6 +150,10 @@ function get_message_view_header_context(filter: Filter | undefined): MessageVie
             is_admin: current_user.is_admin,
             rendered_narrow_description: current_stream.rendered_description,
             stream: current_stream,
+            broadcast_channel:
+                current_stream.is_broadcast && !page_params.is_spectator
+                    ? nivasky_channels_data.get_header(current_stream)
+                    : undefined,
             stream_settings_link: hash_util.channels_settings_edit_url(current_stream, "general"),
         };
     }
@@ -188,7 +196,10 @@ function build_message_view_header(filter: Filter | undefined): void {
         search.open_search_bar_and_close_narrow_description();
     } else {
         const context = get_message_view_header_context(filter);
-        append_and_display_title_area(context);
+        const can_start_meeting =
+            !page_params.is_spectator &&
+            nivasky_meetings_data.get_chat_invitees(filter) !== undefined;
+        append_and_display_title_area({...context, can_start_meeting});
         search.close_search();
     }
 }

@@ -410,6 +410,16 @@ export function format_markdown_time(time: number | Date): string {
     return get_localized_date_or_time_for_format(time, "weekday_dayofyear_year_time");
 }
 
+// The server renders the text of a time in UTC.
+export function convert_times_to_local_timezone($element: JQuery): void {
+    $element.find<HTMLTimeElement>("time").each(function () {
+        const time = new Date(this.dateTime);
+        if (!Number.isNaN(time.getTime())) {
+            $(this).text(format_markdown_time(time));
+        }
+    });
+}
+
 export function get_markdown_time_tooltip(reference: Element): DocumentFragment | string {
     if (reference instanceof HTMLTimeElement) {
         const time = parseISO(reference.dateTime);

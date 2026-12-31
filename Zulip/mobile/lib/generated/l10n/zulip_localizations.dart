@@ -162,7 +162,7 @@ abstract class ZulipLocalizations {
   /// Title for About Zulip page.
   ///
   /// In en, this message translates to:
-  /// **'About Zulip'**
+  /// **'About NIVASKY'**
   String get aboutPageTitle;
 
   /// Label for Zulip app version in About Zulip page
@@ -294,7 +294,7 @@ abstract class ZulipLocalizations {
   /// Message for dialog asking the user to grant permissions for camera access.
   ///
   /// In en, this message translates to:
-  /// **'To upload an image, please grant Zulip additional permissions in Settings.'**
+  /// **'To upload an image, please grant NIVASKY additional permissions in Settings.'**
   String get permissionsDeniedCameraAccess;
 
   /// Label in the channel action sheet for subscribing to the channel.
@@ -856,25 +856,25 @@ abstract class ZulipLocalizations {
   /// Short error message for a generic unknown error connecting to the server.
   ///
   /// In en, this message translates to:
-  /// **'Error connecting to Zulip. Retrying…'**
+  /// **'Error connecting to NIVASKY. Retrying…'**
   String get errorConnectingToServerShort;
 
   /// Dialog error message for a generic unknown error connecting to the server with details.
   ///
   /// In en, this message translates to:
-  /// **'Error connecting to Zulip at {serverUrl}. Will retry:\n\n{error}'**
+  /// **'Error connecting to NIVASKY at {serverUrl}. Will retry:\n\n{error}'**
   String errorConnectingToServerDetails(String serverUrl, String error);
 
   /// Error title on failing to handle a Zulip server event.
   ///
   /// In en, this message translates to:
-  /// **'Error handling a Zulip event. Retrying connection…'**
+  /// **'Error handling a NIVASKY event. Retrying connection…'**
   String get errorHandlingEventTitle;
 
   /// Error details on failing to handle a Zulip server event.
   ///
   /// In en, this message translates to:
-  /// **'Error handling a Zulip event from {serverUrl}; will retry.\n\nError: {error}\n\nEvent: {event}'**
+  /// **'Error handling a NIVASKY event from {serverUrl}; will retry.\n\nError: {error}\n\nEvent: {event}'**
   String errorHandlingEventDetails(
     String serverUrl,
     String error,
@@ -1286,7 +1286,7 @@ abstract class ZulipLocalizations {
   /// Extra detail in the placeholder for the self-DM page when there are no messages.
   ///
   /// In en, this message translates to:
-  /// **'Use this space for personal notes, or to test out Zulip features.'**
+  /// **'Use this space for personal notes, or to test out NIVASKY features.'**
   String get emptyMessageListSelfDmMessage;
 
   /// Placeholder for a 1:1 DM page when there are no messages.
@@ -1484,13 +1484,13 @@ abstract class ZulipLocalizations {
   /// Label in login page for Zulip realm/org URL entry.
   ///
   /// In en, this message translates to:
-  /// **'Your Zulip organization URL'**
+  /// **'Your NIVASKY organization URL'**
   String get loginRealmUrlLabel;
 
   /// Helper text below the Zulip organization URL entry field on the login page.
   ///
   /// In en, this message translates to:
-  /// **'This is the address you would use to open Zulip in a browser.'**
+  /// **'This is the address you would use to open NIVASKY in a browser.'**
   String get loginRealmUrlHelperText;
 
   /// Tooltip for the 'help' icon button for the org-URL input in the login flow.
@@ -1568,7 +1568,7 @@ abstract class ZulipLocalizations {
   /// Error message in the dialog for when the Zulip Server version is not allowed.
   ///
   /// In en, this message translates to:
-  /// **'{url} is running Zulip Server {zulipVersion}, which is unsupported. The minimum supported version is Zulip Server {minAllowedZulipVersion}.'**
+  /// **'{url} is running NIVASKY Server {zulipVersion}, which is unsupported. The minimum supported version is NIVASKY Server {minAllowedZulipVersion}.'**
   String errorServerVersionNotAllowedMessage(
     String url,
     String zulipVersion,
@@ -1578,13 +1578,13 @@ abstract class ZulipLocalizations {
   /// Banner message shown to server admins when the server version is no longer supported.
   ///
   /// In en, this message translates to:
-  /// **'{url} is running Zulip Server {zulipVersion}, which is unsupported. Please upgrade your server as soon as possible.'**
+  /// **'{url} is running NIVASKY Server {zulipVersion}, which is unsupported. Please upgrade your server as soon as possible.'**
   String serverCompatBannerAdminMessage(String url, String zulipVersion);
 
   /// Banner message shown to non-admin users when the server version is no longer supported.
   ///
   /// In en, this message translates to:
-  /// **'{url} is running Zulip Server {zulipVersion}, which is unsupported. Please contact your server administrator about upgrading.'**
+  /// **'{url} is running NIVASKY Server {zulipVersion}, which is unsupported. Please contact your server administrator about upgrading.'**
   String serverCompatBannerUserMessage(String url, String zulipVersion);
 
   /// Label for the button that dismisses the server compatibility warning banner.
@@ -2414,7 +2414,7 @@ abstract class ZulipLocalizations {
   /// Warning text on settings page for experimental, in-development features
   ///
   /// In en, this message translates to:
-  /// **'These options enable features which are still under development and not ready. They may not work, and may cause issues in other areas of the app.\n\nThe purpose of these settings is for experimentation by people working on developing Zulip.'**
+  /// **'These options enable features which are still under development and not ready. They may not work, and may cause issues in other areas of the app.\n\nThe purpose of these settings is for experimentation by people working on developing NIVASKY.'**
   String get experimentalFeatureSettingsWarning;
 
   /// Error title when notification opening fails
@@ -2492,7 +2492,7 @@ abstract class ZulipLocalizations {
   /// The name of Zulip. This should be either 'Zulip' or a transliteration.
   ///
   /// In en, this message translates to:
-  /// **'Zulip'**
+  /// **'NIVASKY'**
   String get zulipAppTitle;
 
   /// Header text shown when a channel has no topics.
@@ -2500,6 +2500,516 @@ abstract class ZulipLocalizations {
   /// In en, this message translates to:
   /// **'There are no topics here yet.'**
   String get topicListEmptyPlaceholderHeader;
+
+  /// Title for the page with the user's meetings, and label for its tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Meetings'**
+  String get meetingsPageTitle;
+
+  /// Title for the page with the details of a meeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting'**
+  String get meetingPageTitle;
+
+  /// Title for the page to create a meeting.
+  ///
+  /// In en, this message translates to:
+  /// **'New meeting'**
+  String get meetingNewPageTitle;
+
+  /// Title for the page to change a meeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit meeting'**
+  String get meetingEditPageTitle;
+
+  /// Label for the button to start a meeting right away.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet now'**
+  String get meetingMeetNowButton;
+
+  /// Label for the button to plan a meeting for later.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule'**
+  String get meetingScheduleButton;
+
+  /// Label for the button to join a meeting's call.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get meetingJoinButton;
+
+  /// Label for the button to accept a meeting invitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get meetingAcceptButton;
+
+  /// Label for the button to answer 'maybe' to a meeting invitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Maybe'**
+  String get meetingMaybeButton;
+
+  /// Label for the button to decline a meeting invitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get meetingDeclineButton;
+
+  /// Label for the button to load the meetings again after an error.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get meetingRetryButton;
+
+  /// Header text shown when the user has no meetings.
+  ///
+  /// In en, this message translates to:
+  /// **'No meetings yet'**
+  String get meetingsEmptyPlaceholderHeader;
+
+  /// Text shown when the user has no meetings.
+  ///
+  /// In en, this message translates to:
+  /// **'Start one now or schedule one for later.'**
+  String get meetingsEmptyPlaceholderMessage;
+
+  /// Heading for the meetings that can be joined now.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get meetingSectionLive;
+
+  /// Heading for the meetings after today.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get meetingSectionUpcoming;
+
+  /// Heading for the meetings that are over.
+  ///
+  /// In en, this message translates to:
+  /// **'Past'**
+  String get meetingSectionPast;
+
+  /// Shown in place of the date for a meeting on the next day.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get meetingTomorrow;
+
+  /// The date, start time and end time of a meeting.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}, {start} – {end}'**
+  String meetingTime(String day, String start, String end);
+
+  /// Label on a meeting whose invitation the user has not answered.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get meetingNewLabel;
+
+  /// Status of a meeting that was canceled.
+  ///
+  /// In en, this message translates to:
+  /// **'Canceled'**
+  String get meetingStatusCanceled;
+
+  /// Status of a meeting that is over.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get meetingStatusEnded;
+
+  /// Status of a meeting that is in progress.
+  ///
+  /// In en, this message translates to:
+  /// **'Happening now'**
+  String get meetingStatusLive;
+
+  /// Status of a meeting that can already be joined but has not started.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting soon'**
+  String get meetingStatusSoon;
+
+  /// The number of people who will attend a meeting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} going'**
+  String meetingGoingCount(int count);
+
+  /// Who is invited to a meeting, when there are too many people to name.
+  ///
+  /// In en, this message translates to:
+  /// **'{names} and {count, plural, =1{1 other} other{{count} others}}'**
+  String meetingInvitedAndOthers(String names, int count);
+
+  /// Shown in place of a group's name when the user cannot see the group.
+  ///
+  /// In en, this message translates to:
+  /// **'Private group'**
+  String get meetingUnknownGroup;
+
+  /// The user themself, in the list of people invited to a meeting.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get meetingYou;
+
+  /// Label for the person who created a meeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Organizer'**
+  String get meetingOrganizerLabel;
+
+  /// Label for a person who accepted a meeting invitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Going'**
+  String get meetingResponseAccepted;
+
+  /// Label for a person who answered 'maybe' to a meeting invitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Maybe'**
+  String get meetingResponseMaybe;
+
+  /// Label for a person who declined a meeting invitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Not going'**
+  String get meetingResponseDeclined;
+
+  /// Label for a person who has not answered a meeting invitation.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer yet'**
+  String get meetingResponsePending;
+
+  /// Text saying when a meeting can first be joined.
+  ///
+  /// In en, this message translates to:
+  /// **'You can join from {time}.'**
+  String meetingJoinHint(String time);
+
+  /// Text above the list of people when a group is invited to a meeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone in {groupName} is invited. People from the group are listed here after they answer.'**
+  String meetingGroupHint(String groupName);
+
+  /// Text shown for a link to a meeting that the user cannot see.
+  ///
+  /// In en, this message translates to:
+  /// **'This meeting does not exist, or you are not invited to it.'**
+  String get meetingNotFound;
+
+  /// Label for the button to copy the link to a meeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy meeting link'**
+  String get meetingCopyLinkButton;
+
+  /// Message after copying the link to a meeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting link copied'**
+  String get meetingLinkCopied;
+
+  /// Label for the button to change a meeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit or reschedule'**
+  String get meetingEditButton;
+
+  /// Label for the button to end a meeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as finished'**
+  String get meetingEndButton;
+
+  /// Title for the dialog to confirm ending a meeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as finished?'**
+  String get meetingEndConfirmTitle;
+
+  /// Message in the dialog to confirm ending a meeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody else can join after that. People who are in the call stay connected until they leave.'**
+  String get meetingEndConfirmMessage;
+
+  /// Label for the button to cancel one occurrence of a repeating meeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel only this meeting'**
+  String get meetingSkipButton;
+
+  /// Title for the dialog to confirm canceling one occurrence of a repeating meeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel only this meeting?'**
+  String get meetingSkipConfirmTitle;
+
+  /// Message in the dialog to confirm canceling one occurrence of a repeating meeting.
+  ///
+  /// In en, this message translates to:
+  /// **'The meeting on {time} will be canceled. The next repeat stays, and everyone invited will be told.'**
+  String meetingSkipConfirmMessage(String time);
+
+  /// Label for the button to cancel a meeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel meeting'**
+  String get meetingCancelButton;
+
+  /// Label for the button to cancel a repeating meeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel all repeats'**
+  String get meetingCancelAllButton;
+
+  /// Title for the dialog to confirm canceling a meeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel meeting?'**
+  String get meetingCancelConfirmTitle;
+
+  /// Message in the dialog to confirm canceling a meeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone invited will be told that it is canceled.'**
+  String get meetingCancelConfirmMessage;
+
+  /// Message in the dialog to confirm canceling a repeating meeting.
+  ///
+  /// In en, this message translates to:
+  /// **'This meeting and all its repeats will be canceled, and everyone invited will be told.'**
+  String get meetingCancelAllConfirmMessage;
+
+  /// Option for a meeting that happens once.
+  ///
+  /// In en, this message translates to:
+  /// **'Does not repeat'**
+  String get meetingRepeatNever;
+
+  /// Option for a meeting that repeats daily.
+  ///
+  /// In en, this message translates to:
+  /// **'Every day'**
+  String get meetingRepeatDaily;
+
+  /// Option for a meeting that repeats on working days.
+  ///
+  /// In en, this message translates to:
+  /// **'Monday to Friday'**
+  String get meetingRepeatWeekdays;
+
+  /// Option for a meeting that repeats weekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Every week'**
+  String get meetingRepeatWeekly;
+
+  /// Option for a meeting that repeats monthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Every month'**
+  String get meetingRepeatMonthly;
+
+  /// The length of a meeting shorter than an hour.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{1 minute} other{{minutes} minutes}}'**
+  String meetingDurationMinutes(int minutes);
+
+  /// The length of a meeting of whole hours.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours, plural, =1{1 hour} other{{hours} hours}}'**
+  String meetingDurationHours(int hours);
+
+  /// The length of a meeting in hours and minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String meetingDurationHoursAndMinutes(int hours, int minutes);
+
+  /// Suggested title for a new meeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting with {name}'**
+  String meetingDefaultTitle(String name);
+
+  /// Label for a meeting's title.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get meetingTitleLabel;
+
+  /// Label for a meeting's date.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get meetingDateLabel;
+
+  /// Label for a meeting's start time.
+  ///
+  /// In en, this message translates to:
+  /// **'Start time'**
+  String get meetingStartTimeLabel;
+
+  /// Label for a meeting's duration.
+  ///
+  /// In en, this message translates to:
+  /// **'Length'**
+  String get meetingLengthLabel;
+
+  /// Label for how often a meeting repeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get meetingRepeatLabel;
+
+  /// Label for the choice between a video and a voice meeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get meetingTypeLabel;
+
+  /// Label for a meeting with video.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get meetingTypeVideo;
+
+  /// Label for a meeting without video.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get meetingTypeVoice;
+
+  /// Label for the group invited to a meeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get meetingGroupLabel;
+
+  /// Option for a meeting without an invited group.
+  ///
+  /// In en, this message translates to:
+  /// **'No group'**
+  String get meetingNoGroup;
+
+  /// Label for the people invited to a meeting.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get meetingPeopleLabel;
+
+  /// Shown when no people are invited to a meeting yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody chosen'**
+  String get meetingNobodyChosen;
+
+  /// Label for the button to finish choosing people, with how many are chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Done ({count})'**
+  String meetingPeopleDoneButton(int count);
+
+  /// Hint text for the search field when choosing people for a meeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Search people'**
+  String get meetingPeopleSearchHint;
+
+  /// Text shown when no people match the search.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found'**
+  String get meetingPeopleNotFound;
+
+  /// Label for a meeting's notes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes (optional)'**
+  String get meetingNotesLabel;
+
+  /// Label for the button to save changes to a meeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get meetingSaveButton;
+
+  /// Label for the button to create a meeting and join it.
+  ///
+  /// In en, this message translates to:
+  /// **'Start meeting'**
+  String get meetingStartButton;
+
+  /// Label for the button to create a planned meeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule meeting'**
+  String get meetingScheduleSubmitButton;
+
+  /// Error message when the meetings could not be loaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your meetings.'**
+  String get meetingErrorLoad;
+
+  /// Error message when a request about a meeting failed for an unknown reason.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check your connection and try again.'**
+  String get meetingErrorTryAgain;
+
+  /// Title of the error dialog when joining a meeting failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not join meeting'**
+  String get meetingErrorJoinTitle;
+
+  /// Title of the error dialog when answering an invitation failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your answer'**
+  String get meetingErrorResponseTitle;
+
+  /// Title of the error dialog when ending or canceling a meeting failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change meeting'**
+  String get meetingErrorChangeTitle;
+
+  /// Title of the error dialog when saving a meeting failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save meeting'**
+  String get meetingErrorSaveTitle;
+
+  /// Error message when a meeting has no title.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a title.'**
+  String get meetingErrorNoTitle;
+
+  /// Error message when nobody is invited to a meeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite at least one person or a group.'**
+  String get meetingErrorNobodyInvited;
 }
 
 class _ZulipLocalizationsDelegate

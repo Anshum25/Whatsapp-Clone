@@ -91,6 +91,7 @@ from zerver.models import (
     UserProfile,
 )
 from zerver.models.bots import get_bot_services
+from zerver.models.meetings import Meeting, MeetingInvitee
 from zerver.models.messages import UserMessage
 from zerver.models.realm_audit_logs import AuditLogEventType
 from zerver.models.realms import get_fake_email_domain
@@ -211,6 +212,8 @@ def do_delete_user_core(
         fks_to_delete: list[tuple[Any, str]] = [
             (UserMessage, "user_profile"),
             (ExternalAuthID, "user"),
+            (Meeting, "organizer"),
+            (MeetingInvitee, "user_profile"),
             (SavedSnippet, "user_profile"),
             (ScheduledMessage, "sender"),
             (Draft, "user_profile"),

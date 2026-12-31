@@ -1724,5 +1724,427 @@
   "topicListEmptyPlaceholderHeader": "There are no topics here yet.",
   "@topicListEmptyPlaceholderHeader": {
     "description": "Header text shown when a channel has no topics."
+  },
+  "meetingsPageTitle": "Meetings",
+  "@meetingsPageTitle": {
+    "description": "Title for the page with the user's meetings, and label for its tab."
+  },
+  "meetingPageTitle": "Meeting",
+  "@meetingPageTitle": {
+    "description": "Title for the page with the details of a meeting."
+  },
+  "meetingNewPageTitle": "New meeting",
+  "@meetingNewPageTitle": {
+    "description": "Title for the page to create a meeting."
+  },
+  "meetingEditPageTitle": "Edit meeting",
+  "@meetingEditPageTitle": {
+    "description": "Title for the page to change a meeting."
+  },
+  "meetingMeetNowButton": "Meet now",
+  "@meetingMeetNowButton": {
+    "description": "Label for the button to start a meeting right away."
+  },
+  "meetingScheduleButton": "Schedule",
+  "@meetingScheduleButton": {
+    "description": "Label for the button to plan a meeting for later."
+  },
+  "meetingJoinButton": "Join",
+  "@meetingJoinButton": {
+    "description": "Label for the button to join a meeting's call."
+  },
+  "meetingAcceptButton": "Accept",
+  "@meetingAcceptButton": {
+    "description": "Label for the button to accept a meeting invitation."
+  },
+  "meetingMaybeButton": "Maybe",
+  "@meetingMaybeButton": {
+    "description": "Label for the button to answer 'maybe' to a meeting invitation."
+  },
+  "meetingDeclineButton": "Decline",
+  "@meetingDeclineButton": {
+    "description": "Label for the button to decline a meeting invitation."
+  },
+  "meetingRetryButton": "Try again",
+  "@meetingRetryButton": {
+    "description": "Label for the button to load the meetings again after an error."
+  },
+  "meetingsEmptyPlaceholderHeader": "No meetings yet",
+  "@meetingsEmptyPlaceholderHeader": {
+    "description": "Header text shown when the user has no meetings."
+  },
+  "meetingsEmptyPlaceholderMessage": "Start one now or schedule one for later.",
+  "@meetingsEmptyPlaceholderMessage": {
+    "description": "Text shown when the user has no meetings."
+  },
+  "meetingSectionLive": "Now",
+  "@meetingSectionLive": {
+    "description": "Heading for the meetings that can be joined now."
+  },
+  "meetingSectionUpcoming": "Upcoming",
+  "@meetingSectionUpcoming": {
+    "description": "Heading for the meetings after today."
+  },
+  "meetingSectionPast": "Past",
+  "@meetingSectionPast": {
+    "description": "Heading for the meetings that are over."
+  },
+  "meetingTomorrow": "Tomorrow",
+  "@meetingTomorrow": {
+    "description": "Shown in place of the date for a meeting on the next day."
+  },
+  "meetingTime": "{day}, {start} – {end}",
+  "@meetingTime": {
+    "description": "The date, start time and end time of a meeting.",
+    "placeholders": {
+      "day": {
+        "type": "String",
+        "example": "Today"
+      },
+      "start": {
+        "type": "String",
+        "example": "9:30 AM"
+      },
+      "end": {
+        "type": "String",
+        "example": "10:00 AM"
+      }
+    }
+  },
+  "meetingNewLabel": "New",
+  "@meetingNewLabel": {
+    "description": "Label on a meeting whose invitation the user has not answered."
+  },
+  "meetingStatusCanceled": "Canceled",
+  "@meetingStatusCanceled": {
+    "description": "Status of a meeting that was canceled."
+  },
+  "meetingStatusEnded": "Ended",
+  "@meetingStatusEnded": {
+    "description": "Status of a meeting that is over."
+  },
+  "meetingStatusLive": "Happening now",
+  "@meetingStatusLive": {
+    "description": "Status of a meeting that is in progress."
+  },
+  "meetingStatusSoon": "Starting soon",
+  "@meetingStatusSoon": {
+    "description": "Status of a meeting that can already be joined but has not started."
+  },
+  "meetingGoingCount": "{count} going",
+  "@meetingGoingCount": {
+    "description": "The number of people who will attend a meeting.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "meetingInvitedAndOthers": "{names} and {count, plural, =1{1 other} other{{count} others}}",
+  "@meetingInvitedAndOthers": {
+    "description": "Who is invited to a meeting, when there are too many people to name.",
+    "placeholders": {
+      "names": {
+        "type": "String",
+        "example": "Verona, King Hamlet"
+      },
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "meetingUnknownGroup": "Private group",
+  "@meetingUnknownGroup": {
+    "description": "Shown in place of a group's name when the user cannot see the group."
+  },
+  "meetingYou": "You",
+  "@meetingYou": {
+    "description": "The user themself, in the list of people invited to a meeting."
+  },
+  "meetingOrganizerLabel": "Organizer",
+  "@meetingOrganizerLabel": {
+    "description": "Label for the person who created a meeting."
+  },
+  "meetingResponseAccepted": "Going",
+  "@meetingResponseAccepted": {
+    "description": "Label for a person who accepted a meeting invitation."
+  },
+  "meetingResponseMaybe": "Maybe",
+  "@meetingResponseMaybe": {
+    "description": "Label for a person who answered 'maybe' to a meeting invitation."
+  },
+  "meetingResponseDeclined": "Not going",
+  "@meetingResponseDeclined": {
+    "description": "Label for a person who declined a meeting invitation."
+  },
+  "meetingResponsePending": "No answer yet",
+  "@meetingResponsePending": {
+    "description": "Label for a person who has not answered a meeting invitation."
+  },
+  "meetingJoinHint": "You can join from {time}.",
+  "@meetingJoinHint": {
+    "description": "Text saying when a meeting can first be joined.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "9:20 AM"
+      }
+    }
+  },
+  "meetingGroupHint": "Everyone in {groupName} is invited. People from the group are listed here after they answer.",
+  "@meetingGroupHint": {
+    "description": "Text above the list of people when a group is invited to a meeting.",
+    "placeholders": {
+      "groupName": {
+        "type": "String",
+        "example": "Verona"
+      }
+    }
+  },
+  "meetingNotFound": "This meeting does not exist, or you are not invited to it.",
+  "@meetingNotFound": {
+    "description": "Text shown for a link to a meeting that the user cannot see."
+  },
+  "meetingCopyLinkButton": "Copy meeting link",
+  "@meetingCopyLinkButton": {
+    "description": "Label for the button to copy the link to a meeting."
+  },
+  "meetingLinkCopied": "Meeting link copied",
+  "@meetingLinkCopied": {
+    "description": "Message after copying the link to a meeting."
+  },
+  "meetingEditButton": "Edit or reschedule",
+  "@meetingEditButton": {
+    "description": "Label for the button to change a meeting."
+  },
+  "meetingEndButton": "Mark as finished",
+  "@meetingEndButton": {
+    "description": "Label for the button to end a meeting."
+  },
+  "meetingEndConfirmTitle": "Mark as finished?",
+  "@meetingEndConfirmTitle": {
+    "description": "Title for the dialog to confirm ending a meeting."
+  },
+  "meetingEndConfirmMessage": "Nobody else can join after that. People who are in the call stay connected until they leave.",
+  "@meetingEndConfirmMessage": {
+    "description": "Message in the dialog to confirm ending a meeting."
+  },
+  "meetingSkipButton": "Cancel only this meeting",
+  "@meetingSkipButton": {
+    "description": "Label for the button to cancel one occurrence of a repeating meeting."
+  },
+  "meetingSkipConfirmTitle": "Cancel only this meeting?",
+  "@meetingSkipConfirmTitle": {
+    "description": "Title for the dialog to confirm canceling one occurrence of a repeating meeting."
+  },
+  "meetingSkipConfirmMessage": "The meeting on {time} will be canceled. The next repeat stays, and everyone invited will be told.",
+  "@meetingSkipConfirmMessage": {
+    "description": "Message in the dialog to confirm canceling one occurrence of a repeating meeting.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "Mon, Jan 4, 2027, 9:30 AM – 10:00 AM"
+      }
+    }
+  },
+  "meetingCancelButton": "Cancel meeting",
+  "@meetingCancelButton": {
+    "description": "Label for the button to cancel a meeting."
+  },
+  "meetingCancelAllButton": "Cancel all repeats",
+  "@meetingCancelAllButton": {
+    "description": "Label for the button to cancel a repeating meeting."
+  },
+  "meetingCancelConfirmTitle": "Cancel meeting?",
+  "@meetingCancelConfirmTitle": {
+    "description": "Title for the dialog to confirm canceling a meeting."
+  },
+  "meetingCancelConfirmMessage": "Everyone invited will be told that it is canceled.",
+  "@meetingCancelConfirmMessage": {
+    "description": "Message in the dialog to confirm canceling a meeting."
+  },
+  "meetingCancelAllConfirmMessage": "This meeting and all its repeats will be canceled, and everyone invited will be told.",
+  "@meetingCancelAllConfirmMessage": {
+    "description": "Message in the dialog to confirm canceling a repeating meeting."
+  },
+  "meetingRepeatNever": "Does not repeat",
+  "@meetingRepeatNever": {
+    "description": "Option for a meeting that happens once."
+  },
+  "meetingRepeatDaily": "Every day",
+  "@meetingRepeatDaily": {
+    "description": "Option for a meeting that repeats daily."
+  },
+  "meetingRepeatWeekdays": "Monday to Friday",
+  "@meetingRepeatWeekdays": {
+    "description": "Option for a meeting that repeats on working days."
+  },
+  "meetingRepeatWeekly": "Every week",
+  "@meetingRepeatWeekly": {
+    "description": "Option for a meeting that repeats weekly."
+  },
+  "meetingRepeatMonthly": "Every month",
+  "@meetingRepeatMonthly": {
+    "description": "Option for a meeting that repeats monthly."
+  },
+  "meetingDurationMinutes": "{minutes, plural, =1{1 minute} other{{minutes} minutes}}",
+  "@meetingDurationMinutes": {
+    "description": "The length of a meeting shorter than an hour.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "30"
+      }
+    }
+  },
+  "meetingDurationHours": "{hours, plural, =1{1 hour} other{{hours} hours}}",
+  "@meetingDurationHours": {
+    "description": "The length of a meeting of whole hours.",
+    "placeholders": {
+      "hours": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
+  "meetingDurationHoursAndMinutes": "{hours} h {minutes} min",
+  "@meetingDurationHoursAndMinutes": {
+    "description": "The length of a meeting in hours and minutes.",
+    "placeholders": {
+      "hours": {
+        "type": "int",
+        "example": "1"
+      },
+      "minutes": {
+        "type": "int",
+        "example": "30"
+      }
+    }
+  },
+  "meetingDefaultTitle": "Meeting with {name}",
+  "@meetingDefaultTitle": {
+    "description": "Suggested title for a new meeting.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "King Hamlet"
+      }
+    }
+  },
+  "meetingTitleLabel": "Title",
+  "@meetingTitleLabel": {
+    "description": "Label for a meeting's title."
+  },
+  "meetingDateLabel": "Date",
+  "@meetingDateLabel": {
+    "description": "Label for a meeting's date."
+  },
+  "meetingStartTimeLabel": "Start time",
+  "@meetingStartTimeLabel": {
+    "description": "Label for a meeting's start time."
+  },
+  "meetingLengthLabel": "Length",
+  "@meetingLengthLabel": {
+    "description": "Label for a meeting's duration."
+  },
+  "meetingRepeatLabel": "Repeat",
+  "@meetingRepeatLabel": {
+    "description": "Label for how often a meeting repeats."
+  },
+  "meetingTypeLabel": "Type",
+  "@meetingTypeLabel": {
+    "description": "Label for the choice between a video and a voice meeting."
+  },
+  "meetingTypeVideo": "Video",
+  "@meetingTypeVideo": {
+    "description": "Label for a meeting with video."
+  },
+  "meetingTypeVoice": "Voice",
+  "@meetingTypeVoice": {
+    "description": "Label for a meeting without video."
+  },
+  "meetingGroupLabel": "Group",
+  "@meetingGroupLabel": {
+    "description": "Label for the group invited to a meeting."
+  },
+  "meetingNoGroup": "No group",
+  "@meetingNoGroup": {
+    "description": "Option for a meeting without an invited group."
+  },
+  "meetingPeopleLabel": "People",
+  "@meetingPeopleLabel": {
+    "description": "Label for the people invited to a meeting."
+  },
+  "meetingNobodyChosen": "Nobody chosen",
+  "@meetingNobodyChosen": {
+    "description": "Shown when no people are invited to a meeting yet."
+  },
+  "meetingPeopleDoneButton": "Done ({count})",
+  "@meetingPeopleDoneButton": {
+    "description": "Label for the button to finish choosing people, with how many are chosen.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "meetingPeopleSearchHint": "Search people",
+  "@meetingPeopleSearchHint": {
+    "description": "Hint text for the search field when choosing people for a meeting."
+  },
+  "meetingPeopleNotFound": "Nothing found",
+  "@meetingPeopleNotFound": {
+    "description": "Text shown when no people match the search."
+  },
+  "meetingNotesLabel": "Notes (optional)",
+  "@meetingNotesLabel": {
+    "description": "Label for a meeting's notes."
+  },
+  "meetingSaveButton": "Save changes",
+  "@meetingSaveButton": {
+    "description": "Label for the button to save changes to a meeting."
+  },
+  "meetingStartButton": "Start meeting",
+  "@meetingStartButton": {
+    "description": "Label for the button to create a meeting and join it."
+  },
+  "meetingScheduleSubmitButton": "Schedule meeting",
+  "@meetingScheduleSubmitButton": {
+    "description": "Label for the button to create a planned meeting."
+  },
+  "meetingErrorLoad": "Could not load your meetings.",
+  "@meetingErrorLoad": {
+    "description": "Error message when the meetings could not be loaded."
+  },
+  "meetingErrorTryAgain": "Please check your connection and try again.",
+  "@meetingErrorTryAgain": {
+    "description": "Error message when a request about a meeting failed for an unknown reason."
+  },
+  "meetingErrorJoinTitle": "Could not join meeting",
+  "@meetingErrorJoinTitle": {
+    "description": "Title of the error dialog when joining a meeting failed."
+  },
+  "meetingErrorResponseTitle": "Could not save your answer",
+  "@meetingErrorResponseTitle": {
+    "description": "Title of the error dialog when answering an invitation failed."
+  },
+  "meetingErrorChangeTitle": "Could not change meeting",
+  "@meetingErrorChangeTitle": {
+    "description": "Title of the error dialog when ending or canceling a meeting failed."
+  },
+  "meetingErrorSaveTitle": "Could not save meeting",
+  "@meetingErrorSaveTitle": {
+    "description": "Title of the error dialog when saving a meeting failed."
+  },
+  "meetingErrorNoTitle": "Enter a title.",
+  "@meetingErrorNoTitle": {
+    "description": "Error message when a meeting has no title."
+  },
+  "meetingErrorNobodyInvited": "Invite at least one person or a group.",
+  "@meetingErrorNobodyInvited": {
+    "description": "Error message when nobody is invited to a meeting."
   }
 }

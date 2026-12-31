@@ -260,6 +260,10 @@ export function update_property<P extends keyof UpdatableStreamProperties>(
             value,
         });
     }
+
+    if (sub.is_broadcast) {
+        message_view_header.maybe_rerender_title_area_for_stream(stream_id);
+    }
 }
 
 function show_first_stream_created_modal(stream: StreamSubscription): void {
@@ -421,6 +425,9 @@ export function process_subscriber_update(user_ids: number[], stream_ids: number
         const sub = sub_store.get(stream_id);
         assert(sub !== undefined);
         stream_settings_ui.update_subscribers_ui(sub);
+        if (sub.is_broadcast) {
+            message_view_header.maybe_rerender_title_area_for_stream(stream_id);
+        }
     }
     user_profile.update_user_profile_streams_list_for_users(user_ids);
     const narrow_stream_id = narrow_state.stream_id();

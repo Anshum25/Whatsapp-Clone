@@ -173,6 +173,41 @@ class DirectMessageDisplayRecipient(BaseEventModel):
     full_name: str
 
 
+class MeetingInviteeFields(BaseEventModel):
+    user_id: int
+    response: str
+    invited_directly: bool
+
+
+class MeetingFields(BaseEventModel):
+    id: int
+    organizer_id: int
+    stream_id: int | None
+    title: str
+    description: str
+    is_video: bool
+    status: str
+    start_time: int
+    duration_minutes: int
+    repeat: str
+    timezone: str
+    opens_at: int
+    closes_at: int
+    invitees: list[MeetingInviteeFields]
+
+
+class MeetingUpdateEvent(BaseEvent):
+    type: Literal["meeting"] = "meeting"
+    op: Literal["update"] = "update"
+    meeting: MeetingFields
+
+
+class MeetingRemoveEvent(BaseEvent):
+    type: Literal["meeting"] = "meeting"
+    op: Literal["remove"] = "remove"
+    meeting_id: int
+
+
 class MessageFieldForDirectMessageEvent(BaseEventModel):
     avatar_url: str | None
     client: str
@@ -904,6 +939,7 @@ class BasicStreamFields(BaseEventModel):
     history_public_to_subscribers: bool
     invite_only: bool
     is_announcement_only: bool
+    is_broadcast: bool
     is_web_public: bool
     message_retention_days: int | None
     name: str
@@ -979,6 +1015,7 @@ class SingleSubscription(BaseEventModel):
     history_public_to_subscribers: bool
     invite_only: bool
     is_announcement_only: bool
+    is_broadcast: bool
     is_web_public: bool
     message_retention_days: int | None
     name: str

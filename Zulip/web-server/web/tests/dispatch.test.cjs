@@ -72,6 +72,10 @@ const reload = mock_esm("../src/reload");
 const message_reminder = mock_esm("../src/message_reminder");
 const reminders_overlay_ui = mock_esm("../src/reminders_overlay_ui");
 const navigation_views = mock_esm("../src/navigation_views");
+mock_esm("../src/nivasky_channels", {
+    handle_channels_changed: noop,
+});
+const nivasky_meetings = mock_esm("../src/nivasky_meetings");
 const saved_snippets = mock_esm("../src/saved_snippets");
 const saved_snippets_ui = mock_esm("../src/saved_snippets_ui");
 const scheduled_messages = mock_esm("../src/scheduled_messages");
@@ -479,6 +483,16 @@ run_test("followed_topic", ({override}) => {
     assert.equal(discard_msg_list_stub.num_calls, 1);
     const args = stub.get_args("user_topic");
     assert_same(args.user_topic, event);
+});
+
+run_test("meeting", ({override}) => {
+    for (const event of [event_fixtures.meeting__update, event_fixtures.meeting__remove]) {
+        const stub = make_stub();
+        override(nivasky_meetings, "handle_event", stub.f);
+        dispatch(event);
+        assert.equal(stub.num_calls, 1);
+        assert_same(stub.get_args("event").event, event);
+    }
 });
 
 run_test("muted_users", ({override}) => {

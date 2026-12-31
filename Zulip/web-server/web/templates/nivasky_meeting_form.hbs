@@ -1,0 +1,72 @@
+<form id="nv-meeting-form" class="modal-form" autocomplete="off">
+    <div class="input-group">
+        <label for="nv-meeting-title" class="modal-field-label">{{t "Title" }}</label>
+        <input id="nv-meeting-title" class="modal_text_input" type="text" maxlength="100" value="{{title}}" required />
+    </div>
+    {{#unless is_edit}}
+    <div class="nv-meeting-choice" role="group" aria-label="{{t 'When' }}">
+        <button type="button" class="nv-meeting-when" data-when="now" aria-pressed="{{#if start_now}}true{{else}}false{{/if}}">{{t "Start now" }}</button>
+        <button type="button" class="nv-meeting-when" data-when="later" aria-pressed="{{#if start_now}}false{{else}}true{{/if}}">{{t "Schedule for later" }}</button>
+    </div>
+    {{/unless}}
+    <div class="nv-meeting-fields">
+        <div class="input-group nv-meeting-later">
+            <label for="nv-meeting-date" class="modal-field-label">{{t "Date" }}</label>
+            <input id="nv-meeting-date" class="modal_text_input" type="date" value="{{date}}" min="{{min_date}}" required />
+        </div>
+        <div class="input-group nv-meeting-later">
+            <label for="nv-meeting-time" class="modal-field-label">{{t "Start time" }}</label>
+            <input id="nv-meeting-time" class="modal_text_input" type="time" value="{{time}}" required />
+        </div>
+        <div class="input-group">
+            <label for="nv-meeting-duration" class="modal-field-label">{{t "Length" }}</label>
+            <select id="nv-meeting-duration" class="modal_select bootstrap-focus-style">
+                {{#each durations}}
+                <option value="{{minutes}}"{{#if selected}} selected{{/if}}>{{label}}</option>
+                {{/each}}
+            </select>
+        </div>
+        <div class="input-group nv-meeting-later">
+            <label for="nv-meeting-repeat" class="modal-field-label">{{t "Repeat" }}</label>
+            <select id="nv-meeting-repeat" class="modal_select bootstrap-focus-style">
+                {{#each repeats}}
+                <option value="{{value}}"{{#if selected}} selected{{/if}}>{{label}}</option>
+                {{/each}}
+            </select>
+        </div>
+        <div class="input-group">
+            <label for="nv-meeting-type" class="modal-field-label">{{t "Type" }}</label>
+            <select id="nv-meeting-type" class="modal_select bootstrap-focus-style">
+                <option value="video"{{#if is_video}} selected{{/if}}>{{t "Video" }}</option>
+                <option value="voice"{{#unless is_video}} selected{{/unless}}>{{t "Voice" }}</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label for="nv-meeting-group" class="modal-field-label">{{t "Group" }}</label>
+            <select id="nv-meeting-group" class="modal_select bootstrap-focus-style"{{#if is_edit}} disabled{{/if}}>
+                <option value="">{{t "No group" }}</option>
+                {{#each groups}}
+                <option value="{{stream_id}}"{{#if selected}} selected{{/if}}>{{name}}</option>
+                {{/each}}
+            </select>
+        </div>
+    </div>
+    <div class="input-group">
+        <label for="nv-meeting-people-search" class="modal-field-label">{{t "People" }} <span id="nv-meeting-people-count" role="status"></span></label>
+        <input id="nv-meeting-people-search" class="modal_text_input" type="search" placeholder="{{t 'Search people' }}" />
+        <div class="nv-meeting-picker" role="group" aria-label="{{t 'People to invite' }}">
+            {{#each people}}
+            <label class="nv-meeting-person nv-meeting-option">
+                <input type="checkbox" class="nv-meeting-invitee" value="{{user_id}}"{{#if selected}} checked{{/if}} />
+                <span class="nv-avatar" data-tint="{{tint}}" aria-hidden="true">{{initial}}<img class="nv-photo" src="{{avatar_url}}" alt="" loading="lazy" /></span>
+                <span class="nv-name">{{name}}</span>
+            </label>
+            {{/each}}
+            <p class="nv-channel-hint nv-meeting-nobody" hidden>{{t "Nothing found" }}</p>
+        </div>
+    </div>
+    <div class="input-group">
+        <label for="nv-meeting-notes" class="modal-field-label">{{t "Notes (optional)" }}</label>
+        <textarea id="nv-meeting-notes" class="modal-textarea" rows="3" maxlength="2000">{{description}}</textarea>
+    </div>
+</form>

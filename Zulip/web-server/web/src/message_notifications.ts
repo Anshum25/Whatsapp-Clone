@@ -11,6 +11,7 @@ import * as people from "./people.ts";
 import * as spoilers from "./spoilers.ts";
 import * as stream_data from "./stream_data.ts";
 import * as sub_store from "./sub_store.ts";
+import * as timerender from "./timerender.ts";
 import * as ui_util from "./ui_util.ts";
 import {user_settings} from "./user_settings.ts";
 import * as user_topics from "./user_topics.ts";
@@ -42,6 +43,7 @@ function get_notification_content(message: Message | TestNotificationMessage): s
     const $content = $("<div>").html(message.content);
     ui_util.convert_unicode_eligible_emoji_to_unicode($content);
     ui_util.change_katex_to_raw_latex($content);
+    timerender.convert_times_to_local_timezone($content);
     ui_util.potentially_collapse_quotes($content);
     spoilers.hide_spoilers_in_notification($content);
 

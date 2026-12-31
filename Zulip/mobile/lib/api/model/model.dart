@@ -698,6 +698,12 @@ class ZulipStream {
   GroupSettingValue? canSubscribeGroup; // TODO(server-10)
 
   bool? isRecentlyActive; // TODO(server-10)
+
+  /// Whether this is a one-way NIVASKY channel, rather than a group.
+  ///
+  /// Null on servers that do not have such channels.
+  final bool? isBroadcast;
+
   int? streamWeeklyTraffic;
 
   ZulipStream({
@@ -721,6 +727,7 @@ class ZulipStream {
     required this.canSendMessageGroup,
     required this.canSubscribeGroup,
     required this.isRecentlyActive,
+    required this.isBroadcast,
     required this.streamWeeklyTraffic,
   });
 
@@ -747,6 +754,7 @@ class ZulipStream {
       canSendMessageGroup: subscription.canSendMessageGroup,
       canSubscribeGroup: subscription.canSubscribeGroup,
       isRecentlyActive: subscription.isRecentlyActive,
+      isBroadcast: subscription.isBroadcast,
       streamWeeklyTraffic: subscription.streamWeeklyTraffic,
     );
   }
@@ -786,6 +794,7 @@ enum ChannelPropertyName {
   canSendMessageGroup,
   canSubscribeGroup,
   isRecentlyActive,
+  // isBroadcast is immutable
   streamWeeklyTraffic;
 
   /// Get a [ChannelPropertyName] from a raw, snake-case string we recognize, else null.
@@ -899,6 +908,7 @@ class Subscription extends ZulipStream {
     required super.canSendMessageGroup,
     required super.canSubscribeGroup,
     required super.isRecentlyActive,
+    required super.isBroadcast,
     required super.streamWeeklyTraffic,
     required this.desktopNotifications,
     required this.emailNotifications,

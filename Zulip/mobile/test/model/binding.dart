@@ -82,6 +82,7 @@ class TestZulipBinding extends ZulipBinding {
     _resetConnectivity();
     _resetDeviceInfo();
     _resetPackageInfo();
+    _resetLocalTimezone();
     _resetFirebase();
     _resetNotifications();
     _resetPickFiles();
@@ -362,6 +363,17 @@ class TestZulipBinding extends ZulipBinding {
 
   @override
   PackageInfo? get syncPackageInfo => packageInfoResult;
+
+  /// The value that `ZulipBinding.instance.getLocalTimezone()` should return.
+  String? localTimezoneResult = _defaultLocalTimezone;
+  static const _defaultLocalTimezone = 'Asia/Kolkata';
+
+  void _resetLocalTimezone() {
+    localTimezoneResult = _defaultLocalTimezone;
+  }
+
+  @override
+  Future<String?> getLocalTimezone() async => localTimezoneResult;
 
   @override
   Future<sodium.Sodium> sodiumInit() async => FakeSodium();

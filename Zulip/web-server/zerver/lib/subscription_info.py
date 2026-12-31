@@ -107,6 +107,7 @@ def get_web_public_subs(
         history_public_to_subscribers = stream.history_public_to_subscribers
         invite_only = stream.invite_only
         is_archived = stream.deactivated
+        is_broadcast = stream.is_broadcast
         is_recently_active = stream.is_recently_active
         is_web_public = stream.is_web_public
         message_retention_days = stream.message_retention_days
@@ -165,6 +166,7 @@ def get_web_public_subs(
             invite_only=invite_only,
             is_announcement_only=is_announcement_only,
             is_archived=is_archived,
+            is_broadcast=is_broadcast,
             is_muted=is_muted,
             is_recently_active=is_recently_active,
             is_web_public=is_web_public,
@@ -273,6 +275,7 @@ def build_stream_api_dict(
         invite_only=raw_stream_dict["invite_only"],
         is_announcement_only=is_announcement_only,
         is_archived=raw_stream_dict["deactivated"],
+        is_broadcast=raw_stream_dict["is_broadcast"],
         is_recently_active=raw_stream_dict["is_recently_active"],
         is_web_public=raw_stream_dict["is_web_public"],
         message_retention_days=raw_stream_dict["message_retention_days"],
@@ -314,6 +317,7 @@ def build_stream_dict_for_sub(
     invite_only = stream_dict["invite_only"]
     is_announcement_only = stream_dict["is_announcement_only"]
     is_archived = stream_dict["is_archived"]
+    is_broadcast = stream_dict["is_broadcast"]
     is_recently_active = stream_dict["is_recently_active"]
     is_web_public = stream_dict["is_web_public"]
     message_retention_days = stream_dict["message_retention_days"]
@@ -370,6 +374,7 @@ def build_stream_dict_for_sub(
         invite_only=invite_only,
         is_announcement_only=is_announcement_only,
         is_archived=is_archived,
+        is_broadcast=is_broadcast,
         is_muted=is_muted,
         is_web_public=is_web_public,
         message_retention_days=message_retention_days,
@@ -402,6 +407,7 @@ def build_stream_dict_for_never_sub(
     history_public_to_subscribers = raw_stream_dict["history_public_to_subscribers"]
     invite_only = raw_stream_dict["invite_only"]
     is_archived = raw_stream_dict["deactivated"]
+    is_broadcast = raw_stream_dict["is_broadcast"]
     is_recently_active = raw_stream_dict["is_recently_active"]
     is_web_public = raw_stream_dict["is_web_public"]
     message_retention_days = raw_stream_dict["message_retention_days"]
@@ -480,6 +486,7 @@ def build_stream_dict_for_never_sub(
         invite_only=invite_only,
         is_announcement_only=is_announcement_only,
         is_archived=is_archived,
+        is_broadcast=is_broadcast,
         is_recently_active=is_recently_active,
         is_web_public=is_web_public,
         message_retention_days=message_retention_days,

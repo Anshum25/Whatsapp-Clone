@@ -28,6 +28,9 @@ mock_cjs("clipboard", Clipboard);
 
 const realm_playground = mock_esm("../src/realm_playground");
 const copied_tooltip = mock_esm("../src/copied_tooltip");
+mock_esm("../src/nivasky_meeting_card", {
+    add_cards: noop,
+});
 
 const alert_words = zrequire("alert_words");
 const rm = zrequire("rendered_markdown");

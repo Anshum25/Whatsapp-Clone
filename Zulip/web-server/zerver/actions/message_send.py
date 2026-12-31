@@ -2575,7 +2575,8 @@ def maybe_send_channel_events_notice(
     archived_channel_notice: bool = False,
     acting_user: UserProfile | None = None,
 ) -> int | None:
-    if not stream.realm.send_channel_events_messages:
+    # Followers of a broadcast channel only see what its admins post.
+    if stream.is_broadcast or not stream.realm.send_channel_events_messages:
         return None
 
     return internal_send_stream_message(

@@ -201,6 +201,10 @@ UPLOAD_QUOTA_PER_USER_GB_FOR_PLUS = 25
 
 # Jitsi Meet video call integration; set to None to disable integration.
 JITSI_SERVER_URL: str | None = "https://meet.jit.si"
+# For a self-hosted Jitsi Meet server that requires JWT authentication, so
+# that only people who are invited to a meeting can enter it.
+JITSI_JWT_APP_ID: str | None = None
+JITSI_JWT_SECRET = get_secret("jitsi_jwt_secret")
 
 # GIPHY API key.
 GIPHY_API_KEY = get_secret("giphy_api_key")

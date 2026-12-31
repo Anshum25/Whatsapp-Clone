@@ -52,6 +52,7 @@ exports.test_streams = {
         first_message_id: 1,
         history_public_to_subscribers: false,
         is_announcement_only: false,
+        is_broadcast: false,
         is_web_public: false,
         message_retention_days: null,
         stream_post_policy: 1,
@@ -86,6 +87,7 @@ exports.test_streams = {
         history_public_to_subscribers: false,
         is_web_public: false,
         is_announcement_only: false,
+        is_broadcast: false,
         message_retention_days: null,
         stream_post_policy: 1,
         topics_policy: "inherit",
@@ -295,6 +297,33 @@ exports.fixtures = {
         recipient: {
             type: "direct",
             user_ids: [typing_person2.user_id],
+        },
+    },
+
+    meeting__remove: {
+        type: "meeting",
+        op: "remove",
+        meeting_id: 1,
+    },
+
+    meeting__update: {
+        type: "meeting",
+        op: "update",
+        meeting: {
+            id: 1,
+            organizer_id: test_user.user_id,
+            stream_id: streams.devel.stream_id,
+            title: "Planning",
+            description: "",
+            is_video: true,
+            status: "scheduled",
+            start_time: fake_now,
+            duration_minutes: 30,
+            repeat: "never",
+            timezone: "Asia/Kolkata",
+            opens_at: fake_now - 600,
+            closes_at: fake_now + 5400,
+            invitees: [{user_id: 2, response: "pending", invited_directly: true}],
         },
     },
 

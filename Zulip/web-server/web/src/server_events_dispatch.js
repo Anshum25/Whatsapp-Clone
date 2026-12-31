@@ -43,6 +43,8 @@ import * as muted_users_ui from "./muted_users_ui.ts";
 import * as narrow_title from "./narrow_title.ts";
 import * as navbar_alerts from "./navbar_alerts.ts";
 import * as navigation_views from "./navigation_views.ts";
+import * as nivasky_channels from "./nivasky_channels.ts";
+import * as nivasky_meetings from "./nivasky_meetings.ts";
 import * as onboarding_steps from "./onboarding_steps.ts";
 import * as overlays from "./overlays.ts";
 import * as peer_data from "./peer_data.ts";
@@ -255,6 +257,10 @@ export function dispatch_normal_event(event) {
             if ($("#admin-invites-list").length > 0) {
                 settings_invites.set_up(false);
             }
+            break;
+
+        case "meeting":
+            nivasky_meetings.handle_event(event);
             break;
 
         case "muted_users":
@@ -837,6 +843,7 @@ export function dispatch_normal_event(event) {
                     blueslip.error("Unexpected event type stream/" + event.op);
                     break;
             }
+            nivasky_channels.handle_channels_changed();
             break;
 
         case "submessage": {
@@ -902,6 +909,7 @@ export function dispatch_normal_event(event) {
                     blueslip.error("Unexpected event type subscription/" + event.op);
                     break;
             }
+            nivasky_channels.handle_channels_changed();
             break;
         case "typing":
             if (event.sender.user_id === current_user.user_id) {

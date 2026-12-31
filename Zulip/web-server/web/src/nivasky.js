@@ -4,14 +4,24 @@ import * as hash from "./hash_util.ts";
 import {$t} from "./i18n.ts";
 import * as messages from "./message_store.ts";
 import * as muted from "./muted_users.ts";
+import * as narrow_state from "./narrow_state.ts";
+import * as nivasky_channels from "./nivasky_channels.ts";
+import * as channels_data from "./nivasky_channels_data.ts";
+import * as nivasky_meetings from "./nivasky_meetings.ts";
+import * as meetings_data from "./nivasky_meetings_data.ts";
 import * as nivasky_users from "./nivasky_users.ts";
 import * as people from "./people.ts";
 import * as dms from "./pm_conversations.ts";
+import * as settings_data from "./settings_data.ts";
 import * as sidebar from "./sidebar_ui.ts";
 import {current_user} from "./state_data.ts";
 import * as streams from "./stream_data.ts";
 import * as history from "./stream_topic_history.ts";
+import * as timerender from "./timerender.ts";
 import * as unread from "./unread.ts";
+
+// Channels to suggest before "Discover more" is chosen.
+const SUGGESTED_CHANNELS = 5;
 
 const HOME_HASHES = new Set(["", "#", "#inbox", "#recent"]);
 
@@ -36,7 +46,7 @@ function chat_rows() {
         });
     }
     for (const sub of streams.subscribed_subs()) {
-        if (sub.is_archived) {
+        if (sub.is_archived || sub.is_broadcast) {
             continue;
         }
         const key = sub.stream_id;
@@ -48,7 +58,23 @@ function chat_rows() {
             count: unread.unread_count_info_for_stream(key).unmuted_count,
         });
     }
+    return sort_by_latest(rows);
+}
+
+function sort_by_latest(rows) {
     return rows.toSorted((a, b) => b.id - a.id || a.name.localeCompare(b.name));
+}
+
+function channel_row(sub) {
+    const key = sub.stream_id;
+    return {
+        id: history.get_max_message_id(key),
+        name: sub.name,
+        channel_id: key,
+        detail: channels_data.follower_label(key),
+        url: hash.by_stream_url(key),
+        count: sub.subscribed ? unread.unread_count_info_for_stream(key).unmuted_count : 0,
+    };
 }
 
 function contact_rows() {
@@ -95,6 +121,12 @@ function message_summary(content) {
             link.remove();
         }
     }
+    for (const node of body.querySelectorAll("time")) {
+        const time = new Date(node.dateTime);
+        if (!Number.isNaN(time.getTime())) {
+            node.textContent = timerender.format_markdown_time(time);
+        }
+    }
     const text = body.textContent.trim().replaceAll(/\s+/g, " ").slice(0, 100);
     if (has_image) {
         return "📷 " + (text || $t({defaultMessage: "Photo"}));
@@ -128,7 +160,7 @@ function make_row(row) {
             img.remove();
         });
         avatar.append(img);
-    } else {
+    } else if (row.channel_id === undefined) {
         avatar.replaceChildren(element("i", "zulip-icon zulip-icon-users"));
     }
 
@@ -143,7 +175,9 @@ function make_row(row) {
     if (message && !muted.is_user_muted(message.sender_id)) {
         top.append(element("time", "nv-time", format_time(message.timestamp)));
         let sender = "";
-        if (people.is_my_user_id(message.sender_id)) {
+        if (row.channel_id !== undefined) {
+            sender = "";
+        } else if (people.is_my_user_id(message.sender_id)) {
             sender = $t({defaultMessage: "You:"}) + " ";
         } else if (row.group) {
             sender = message.sender_full_name + ": ";
@@ -159,6 +193,55 @@ function make_row(row) {
     body.append(top, bottom);
     link.append(avatar, body);
     return link;
+}
+
+function make_suggestion(row) {
+    const wrapper = element("div", "nv-suggestion");
+    const button = element("button", "nv-follow", $t({defaultMessage: "Follow"}));
+    button.type = "button";
+    button.dataset.streamId = String(row.channel_id);
+    button.setAttribute("aria-label", $t({defaultMessage: "Follow {name}"}, {name: row.name}));
+    // Before following, the size of the channel is more useful than its last post.
+    wrapper.append(make_row({...row, id: undefined}), button);
+    return wrapper;
+}
+
+function update_channel_view() {
+    const sub = narrow_state.stream_sub();
+    const channel = sub?.is_broadcast ? sub : undefined;
+    const can_post =
+        channel !== undefined &&
+        !channel.is_archived &&
+        streams.can_post_messages_in_stream(channel);
+    document.body.classList.toggle("nv-channel", channel !== undefined);
+    document.body.classList.toggle("nv-channel-read-only", channel !== undefined && !can_post);
+    const bar = document.querySelector("#nv-channel-bar");
+    const can_follow =
+        channel !== undefined &&
+        !channel.subscribed &&
+        channels_data.get_header(channel).can_follow;
+    const key =
+        channel && !can_post ? `${channel.stream_id}:${can_follow}:${channel.is_archived}` : "";
+    if (!bar || (bar.dataset.key ?? "") === key) {
+        return;
+    }
+    bar.dataset.key = key;
+    if (key === "") {
+        bar.replaceChildren();
+    } else if (can_follow) {
+        const button = element("button", "nv-follow", $t({defaultMessage: "Follow"}));
+        button.type = "button";
+        button.dataset.streamId = String(channel.stream_id);
+        bar.replaceChildren(
+            element("span", "", $t({defaultMessage: "Follow this channel to get its updates."})),
+            button,
+        );
+    } else {
+        const text = channel.is_archived
+            ? $t({defaultMessage: "This channel was deleted."})
+            : $t({defaultMessage: "Only channel admins can post."});
+        bar.replaceChildren(element("span", "", text));
+    }
 }
 
 function matches_filter(row, filter) {
@@ -183,8 +266,15 @@ export function initialize() {
     document.body.classList.toggle("nv-member", !current_user.is_admin);
     sidebar.update_sidebar_aria_expanded();
     const panel = element("div", "nv-panel");
-    panel.innerHTML = renderChats({is_admin: current_user.is_admin});
+    const can_create_channels = settings_data.user_can_create_public_streams();
+    panel.innerHTML = renderChats({
+        is_admin: current_user.is_admin,
+        can_create_channels,
+        can_create_meetings: settings_data.user_can_create_call_links(),
+    });
     nivasky_users.initialize();
+    nivasky_channels.initialize();
+    nivasky_meetings.initialize();
     rail.prepend(panel);
 
     const list = panel.querySelector(":scope .nv-rows");
@@ -192,8 +282,107 @@ export function initialize() {
     const title = panel.querySelector(".nv-title");
     const filters = [...panel.querySelectorAll(".nv-filters button")];
     let filter = "all";
+    const rail_buttons = [...panel.querySelectorAll(".nv-rail-button")];
+    let page = "chats";
     let choosing_contact = false;
+    let show_all_suggestions = false;
     let signature;
+
+    function set_rail_count(target, count, label, label_with_count) {
+        const button = rail_buttons.find((item) => item.dataset.page === target);
+        button.querySelector(":scope .nv-rail-count").textContent =
+            count === 0 ? "" : count > 99 ? "99+" : String(count);
+        button.setAttribute("aria-label", count === 0 ? label : label_with_count);
+    }
+
+    function set_unread_count(target, rows, label) {
+        const count = rows.reduce((total, row) => total + row.count, 0);
+        set_rail_count(
+            target,
+            count,
+            label,
+            $t({defaultMessage: "{label}, {count} unread"}, {label, count}),
+        );
+    }
+
+    function render_meetings(query) {
+        const html = nivasky_meetings.render_list(query);
+        if (html === signature) {
+            return;
+        }
+        signature = html;
+        const focused = list.contains(document.activeElement) ? document.activeElement : undefined;
+        list.innerHTML = html;
+        if (focused?.dataset.meetingId !== undefined) {
+            [...list.querySelectorAll(":scope .nv-meeting-open, :scope .nv-meeting-join")]
+                .find(
+                    (button) =>
+                        button.className === focused.className &&
+                        button.dataset.meetingId === focused.dataset.meetingId,
+                )
+                ?.focus();
+        }
+    }
+
+    function render_channels(followed, query) {
+        const matches = (row) => row.name.toLowerCase().includes(query);
+        const suggestions = channels_data
+            .channels_to_discover()
+            .map((sub) => channel_row(sub))
+            .filter((row) => matches(row));
+        const rows = followed.filter((row) => matches(row));
+        const visible_suggestions =
+            show_all_suggestions || query !== ""
+                ? suggestions
+                : suggestions.slice(0, SUGGESTED_CHANNELS);
+        const key = JSON.stringify([
+            window.location.hash,
+            rows.map((row) => [row, messages.get(row.id)?.content]),
+            visible_suggestions,
+            suggestions.length,
+        ]);
+        if (key === signature) {
+            return;
+        }
+        signature = key;
+        const nodes = rows.map((row) => make_row(row));
+        if (visible_suggestions.length > 0) {
+            nodes.push(
+                element("h2", "nv-section", $t({defaultMessage: "Find channels to follow"})),
+                ...visible_suggestions.map((row) => make_suggestion(row)),
+            );
+        }
+        if (visible_suggestions.length < suggestions.length) {
+            const button = element(
+                "button",
+                "nv-wide-button nv-discover-more",
+                $t({defaultMessage: "Discover more"}),
+            );
+            button.type = "button";
+            nodes.push(button);
+        }
+        if (nodes.length === 0) {
+            nodes.push(
+                element(
+                    "div",
+                    "nv-empty",
+                    query === ""
+                        ? $t({defaultMessage: "No channels yet"})
+                        : $t({defaultMessage: "Nothing found"}),
+                ),
+            );
+        }
+        if (can_create_channels && query === "") {
+            const button = element(
+                "button",
+                "nv-wide-button nv-channel-create",
+                $t({defaultMessage: "Create channel"}),
+            );
+            button.type = "button";
+            nodes.push(button);
+        }
+        list.replaceChildren(...nodes);
+    }
 
     function refresh() {
         const url = current_chat_url();
@@ -204,7 +393,35 @@ export function initialize() {
             url.startsWith("#narrow/dm/") && !url.split("/", 3)[2].split("-", 1)[0].includes(","),
         );
 
+        update_channel_view();
+        const followed = sort_by_latest(
+            channels_data.followed_channels().map((sub) => channel_row(sub)),
+        );
+        set_unread_count("chats", chats, $t({defaultMessage: "Chats"}));
+        set_unread_count("channels", followed, $t({defaultMessage: "Channels"}));
+        const invitation_count = meetings_data.pending_count(meetings_data.current_time());
+        set_rail_count(
+            "meetings",
+            invitation_count,
+            $t({defaultMessage: "Meetings"}),
+            $t(
+                {
+                    defaultMessage:
+                        "Meetings, {invitation_count, plural, one {# new invitation} other {# new invitations}}",
+                },
+                {invitation_count},
+            ),
+        );
+
         const query = search.value.trim().toLowerCase();
+        if (page === "meetings") {
+            render_meetings(query);
+            return;
+        }
+        if (page === "channels") {
+            render_channels(followed, query);
+            return;
+        }
         const rows = (choosing_contact ? contact_rows() : chats).filter(
             (row) =>
                 row.name.toLowerCase().includes(query) &&
@@ -232,10 +449,19 @@ export function initialize() {
     function show_contacts(show) {
         choosing_contact = show;
         panel.classList.toggle("nv-choosing", show);
-        title.textContent = show ? $t({defaultMessage: "New chat"}) : $t({defaultMessage: "Chats"});
-        search.placeholder = show
-            ? $t({defaultMessage: "Search people"})
-            : $t({defaultMessage: "Search chats and groups"});
+        if (show) {
+            title.textContent = $t({defaultMessage: "New chat"});
+            search.placeholder = $t({defaultMessage: "Search people"});
+        } else if (page === "channels") {
+            title.textContent = $t({defaultMessage: "Channels"});
+            search.placeholder = $t({defaultMessage: "Search channels"});
+        } else if (page === "meetings") {
+            title.textContent = $t({defaultMessage: "Meetings"});
+            search.placeholder = $t({defaultMessage: "Search meetings"});
+        } else {
+            title.textContent = $t({defaultMessage: "Chats"});
+            search.placeholder = $t({defaultMessage: "Search chats and groups"});
+        }
         search.value = "";
         refresh();
         list.scrollTop = 0;
@@ -244,6 +470,40 @@ export function initialize() {
         }
     }
 
+    function show_page(new_page) {
+        page = new_page;
+        show_all_suggestions = false;
+        panel.classList.toggle("nv-channels-page", page === "channels");
+        panel.classList.toggle("nv-meetings-page", page === "meetings");
+        for (const button of rail_buttons) {
+            button.setAttribute("aria-pressed", String(button.dataset.page === page));
+        }
+        show_contacts(false);
+    }
+
+    // Following a link to a chat or channel shows the page that lists it.
+    function show_page_for_current_chat() {
+        const hash_parts = window.location.hash.split("/", 3);
+        if (hash_parts[0] !== "#narrow" || !["channel", "dm"].includes(hash_parts[1])) {
+            return;
+        }
+        const new_page = narrow_state.stream_sub()?.is_broadcast ? "channels" : "chats";
+        if (new_page !== page) {
+            show_page(new_page);
+        }
+    }
+
+    for (const button of rail_buttons) {
+        button.addEventListener("click", () => {
+            show_page(button.dataset.page);
+        });
+    }
+    list.addEventListener("click", (event) => {
+        if (event.target.closest(".nv-discover-more")) {
+            show_all_suggestions = true;
+            refresh();
+        }
+    });
     panel.querySelector(".nv-contacts-open").addEventListener("click", () => {
         show_contacts(true);
     });
@@ -278,7 +538,10 @@ export function initialize() {
             search.blur();
         }
     });
-    window.addEventListener("hashchange", refresh);
+    window.addEventListener("hashchange", () => {
+        show_page_for_current_chat();
+        refresh();
+    });
 
     let queued = false;
     function queue_refresh() {
@@ -292,11 +555,14 @@ export function initialize() {
         });
     }
     window.addEventListener("nv-messages", queue_refresh);
+    window.addEventListener("nv-channels", queue_refresh);
+    window.addEventListener("nv-meetings", queue_refresh);
     const observer = new MutationObserver(queue_refresh);
     for (const node of document.querySelectorAll(
         "#left_sidebar_scroll_container, #message-lists-container",
     )) {
         observer.observe(node, {childList: true, subtree: true, characterData: true});
     }
+    show_page_for_current_chat();
     refresh();
 }

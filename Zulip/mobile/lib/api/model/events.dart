@@ -2,6 +2,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 import '../../model/algorithms.dart';
 import 'json.dart';
+import 'meeting.dart';
 import 'model.dart';
 import 'submessage.dart';
 
@@ -62,6 +63,12 @@ sealed class Event {
           case 'add': return SavedSnippetsAddEvent.fromJson(json);
           case 'update': return SavedSnippetsUpdateEvent.fromJson(json);
           case 'remove': return SavedSnippetsRemoveEvent.fromJson(json);
+          default: return UnexpectedEvent.fromJson(json);
+        }
+      case 'meeting':
+        switch (json['op'] as String) {
+          case 'update': return MeetingUpdateEvent.fromJson(json);
+          case 'remove': return MeetingRemoveEvent.fromJson(json);
           default: return UnexpectedEvent.fromJson(json);
         }
       case 'stream':
@@ -744,6 +751,57 @@ class SavedSnippetsRemoveEvent extends SavedSnippetsEvent {
 
   @override
   Map<String, dynamic> toJson() => _$SavedSnippetsRemoveEventToJson(this);
+}
+
+/// A NIVASKY event of type `meeting`.
+///
+/// See `MeetingUpdateEvent` and `MeetingRemoveEvent`
+/// in `web-server/zerver/lib/event_types.py`.
+sealed class MeetingEvent extends Event {
+  @override
+  @JsonKey(includeToJson: true)
+  String get type => 'meeting';
+
+  String get op;
+
+  MeetingEvent({required super.id});
+}
+
+/// A [MeetingEvent] with op `update`, for a new or changed meeting.
+@JsonSerializable(fieldRename: FieldRename.snake)
+class MeetingUpdateEvent extends MeetingEvent {
+  @override
+  @JsonKey(includeToJson: true)
+  String get op => 'update';
+
+  final Meeting meeting;
+
+  MeetingUpdateEvent({required super.id, required this.meeting});
+
+  factory MeetingUpdateEvent.fromJson(Map<String, dynamic> json) =>
+    _$MeetingUpdateEventFromJson(json);
+
+  @override
+  Map<String, dynamic> toJson() => _$MeetingUpdateEventToJson(this);
+}
+
+/// A [MeetingEvent] with op `remove`,
+/// for a meeting that the self-user is no longer invited to.
+@JsonSerializable(fieldRename: FieldRename.snake)
+class MeetingRemoveEvent extends MeetingEvent {
+  @override
+  @JsonKey(includeToJson: true)
+  String get op => 'remove';
+
+  final int meetingId;
+
+  MeetingRemoveEvent({required super.id, required this.meetingId});
+
+  factory MeetingRemoveEvent.fromJson(Map<String, dynamic> json) =>
+    _$MeetingRemoveEventFromJson(json);
+
+  @override
+  Map<String, dynamic> toJson() => _$MeetingRemoveEventToJson(this);
 }
 
 /// A Zulip event of type `stream`.

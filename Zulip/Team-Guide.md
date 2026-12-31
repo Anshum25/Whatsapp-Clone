@@ -69,6 +69,8 @@ The file uploads as soon as it is chosen and shows as a preview card. When you p
 | Change | File in `web-server/` |
 |---|---|
 | Chat list, new chat, home screen | `web/src/nivasky.js`, `web/templates/nivasky.hbs` |
+| Channels: one-way broadcasts that people follow, separate from groups | `web/src/nivasky_channels.ts`, `web/src/nivasky_channels_data.ts`, `web/templates/nivasky_channel_*.hbs`; on the server, `is_broadcast` in `zerver/models/streams.py` and `zerver/views/streams.py` (run `./manage.py migrate` after updating) |
+| Meetings: schedule, invite, answer, join, reminders | Web: `web/src/nivasky_meetings.ts`, `nivasky_meetings_data.ts`, `nivasky_meeting_card.ts`, `web/templates/nivasky_meeting_*.hbs`. Server: `zerver/views/meetings.py`, `zerver/actions/meetings.py`, `zerver/lib/meetings.py`, `zerver/models/meetings.py`. Mobile: `mobile/lib/widgets/meetings.dart`, `mobile/lib/model/meeting.dart` (run `./manage.py migrate` after updating) |
 | Attachment previews | `web/src/nivasky_attachments.ts` |
 | Admin adds users and resets passwords | `web/src/nivasky_users.ts`, `zerver/views/company_users.py` |
 | Design | End of `web/styles/zulip.css` (`.nv-app`) |
@@ -76,6 +78,16 @@ The file uploads as soon as it is chosen and shows as a preview card. When you p
 | Block all pages except login and chat | `zerver/lib/lockdown.py` |
 | Encrypt old chats, apply admin-only rules | `manage.py encrypt_chats`, `manage.py secure_realm` |
 | Security tests | `zerver/tests/test_nivasky_security.py` |
+
+### Meetings, how they work
+
+- A meeting invites people, a group, or both. Only they can see it or get its call link from the app. Only the organizer or an administrator can change or cancel it.
+- People can join from 10 minutes before the start until one hour after the planned end.
+- Reminders go out 10 minutes before and at the start. The existing `deliver_scheduled_messages` job sends them, so it must be running.
+- Titles, notes and call names are encrypted like messages. Times and who is invited are not.
+- The call itself runs on Jitsi. The default is the public `meet.jit.si`, where the person starting a call may have to sign in, and anyone who gets the call link may be able to enter. Use it for testing only.
+- For real use, run our own Jitsi server with token login. Set `JITSI_SERVER_URL` and `JITSI_JWT_APP_ID` in the settings and `jitsi_jwt_secret` in the secrets file. Then only people who join through NIVASKY get in. This has not been tried with a real Jitsi server yet.
+- Not included: recording, transcripts, an end date for repeating meetings, moving a meeting to another group, and "Add to calendar" on mobile. Meetings are not part of organization exports.
 
 ### Encryption, explained correctly
 
@@ -125,7 +137,7 @@ Connections to outside companies that are still possible today, to decide on bef
 
 - **Gravatar**: profile pictures may be requested using a hash of a user's email. Set `ENABLE_GRAVATAR = False`.
 - **Link previews**: our server visits links that people post. Set `INLINE_URL_EMBED_PREVIEW = False` to stop this.
-- **Video calls**: use the public `meet.jit.si` service.
+- **Video calls and meetings**: use the public `meet.jit.si` service until we run our own Jitsi server (see "Meetings, how they work").
 
 ## 6. Going to production
 
@@ -194,6 +206,7 @@ Do not put the local server on the internet. Production is a separate installati
 | 1 | Move the security settings out of `dev_settings.py` so production cannot miss them | Backend |
 | 1 | Test server with a domain and HTTPS | Server admin |
 | 1 | Backups, key storage and restore test | Server admin |
+| 1 | Own Jitsi server with token login, before meetings are used for company calls | Server admin |
 | 2 | Build and sign the Android app, test on real phones | Mobile |
 | 2 | Push notifications for our branded app (own Firebase and Apple keys, plus server support) | Mobile and backend |
 | 2 | Replace sample users with real accounts, turn on two-step login if required | Admin and backend |

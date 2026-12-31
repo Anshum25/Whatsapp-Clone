@@ -1,0 +1,19 @@
+<button type="button" class="nv-channel-title nv-channel-info-open" data-stream-id="{{stream_id}}">
+    <span class="nv-avatar" data-tint="{{tint}}" aria-hidden="true">{{initial}}</span>
+    <span class="nv-body">
+        <span class="nv-name message-header-navbar-title">{{name}}</span>
+        <span class="nv-followers">{{followers}}</span>
+    </span>
+</button>
+<span class="nv-channel-actions">
+    {{#if following}}
+    <button type="button" class="nv-icon-button nv-channel-notifications tippy-zulip-delayed-tooltip" data-stream-id="{{stream_id}}" aria-pressed="{{#if notifications_on}}true{{else}}false{{/if}}" aria-label="{{t 'Channel notifications' }}" data-tippy-content="{{#if notifications_on}}{{t 'Turn off notifications' }}{{else}}{{t 'Turn on notifications' }}{{/if}}" data-tippy-placement="bottom">
+        <i class="zulip-icon {{#if notifications_on}}zulip-icon-unmute{{else}}zulip-icon-mute{{/if}}" aria-hidden="true"></i>
+    </button>
+    {{else if can_follow}}
+    <button type="button" class="nv-follow" data-stream-id="{{stream_id}}">{{t 'Follow' }}</button>
+    {{/if}}
+    <button type="button" class="nv-icon-button nv-channel-info-open tippy-zulip-delayed-tooltip" data-stream-id="{{stream_id}}" aria-label="{{t 'Channel info' }}" data-tippy-content="{{t 'Channel info' }}" data-tippy-placement="bottom">
+        <i class="zulip-icon zulip-icon-more-vertical" aria-hidden="true"></i>
+    </button>
+</span>

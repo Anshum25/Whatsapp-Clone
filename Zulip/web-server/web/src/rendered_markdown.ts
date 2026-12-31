@@ -19,6 +19,7 @@ import * as hash_util from "./hash_util.ts";
 import {$t} from "./i18n.ts";
 import * as message_store from "./message_store.ts";
 import type {Message} from "./message_store.ts";
+import * as nivasky_meeting_card from "./nivasky_meeting_card.ts";
 import * as people from "./people.ts";
 import * as realm_playground from "./realm_playground.ts";
 import * as rows from "./rows.ts";
@@ -348,6 +349,8 @@ export const update_elements = ($content: JQuery): void => {
             blueslip.error("Could not parse datetime supplied by backend", {time_str});
         }
     });
+    nivasky_meeting_card.add_cards($content);
+
     // Maintains backward compatibility for legacy 'timestamp-error' spans.
     // The server no longer generates this markup, but older records may still contain it.
     $content.find("span.timestamp-error").each(function (): void {
