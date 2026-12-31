@@ -38,7 +38,7 @@ jobs:
         working-directory: Zulip/mobile
         shell: bash
     env:
-      FLUTTER_REF: 90974388827ef0a1aef2150e11f24c497eb257db
+      FLUTTER_REF: b351702df555f55bce10eee760f8384477644750
       ABI: ${{ matrix.abi }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -50,8 +50,8 @@ jobs:
           java-version: '21'
       - name: Install pinned Flutter and Android SDK components
         run: |
-          git clone --filter=blob:none --no-checkout --single-branch -b main https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
-          git -C "$RUNNER_TEMP/flutter" checkout --detach "$FLUTTER_REF"
+          git clone --depth 1 -b 3.52.0-0.2.pre https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          git -C "$RUNNER_TEMP/flutter" rev-parse HEAD | grep -Fx "$FLUTTER_REF"
           git -C "$RUNNER_TEMP/flutter" update-ref refs/remotes/origin/master "$FLUTTER_REF"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
