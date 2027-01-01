@@ -206,6 +206,12 @@ JITSI_SERVER_URL: str | None = "https://meet.jit.si"
 JITSI_JWT_APP_ID: str | None = None
 JITSI_JWT_SECRET = get_secret("jitsi_jwt_secret")
 
+# NIVASKY voice and video calls. STUN lets devices on different networks
+# find each other; TURN relays the call when they cannot connect directly.
+CALL_STUN_URLS: list[str] = ["stun:stun.cloudflare.com:3478"]
+CALL_TURN_URLS: list[str] = []
+CALL_TURN_SECRET = get_secret("call_turn_secret")
+
 # GIPHY API key.
 GIPHY_API_KEY = get_secret("giphy_api_key")
 

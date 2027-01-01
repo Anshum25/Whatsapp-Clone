@@ -1,5 +1,6 @@
 // Shared with the Android call activity. Signaling is authenticated by the host.
-// Only session descriptions cross the server. LAN media uses WebRTC directly.
+// Only session descriptions cross the server. Media uses WebRTC directly, or an
+// encrypted TURN relay when the devices cannot reach each other.
 (() => {
     let active = false;
     const native = window.NivaskyHost;
@@ -90,7 +91,37 @@
         window.nvHangup = leave;
         window.addEventListener("pagehide", leave);
         button("End call", leave, true);
-        async function describe(pc, peer, desc) {
+        async function openMedia() {
+            const audio = {echoCancellation:true, noiseSuppression:true};
+            const video = {facingMode:"user", width:{ideal:640}, height:{ideal:480}};
+            try {
+                if (initial.video) {
+                    try {
+                        return await navigator.mediaDevices.getUserMedia({audio, video});
+                    } catch (error) {
+                        // Without a usable camera, join with sound and still see the others.
+                        if (!["NotFoundError", "NotReadableError"].includes(error.name)) throw error;
+                    }
+                }
+                return await navigator.mediaDevices.getUserMedia({audio, video:false});
+            } catch (error) {
+                const reasons = {
+                    NotAllowedError: "Allow the microphone and camera for this site, then call again.",
+                    NotFoundError: "No microphone was found on this device.",
+                    NotReadableError: "Another app is using the microphone.",
+                };
+                throw new Error(reasons[error.name] || error.message, {cause: error});
+            }
+        }
+        // A description stays queued until the server accepts it, so that one lost
+        // request does not leave the other device waiting forever.
+        async function flush(peer, item) {
+            if (closing || !item.unsent) return;
+            await rpc("signal", {peer, description: item.unsent});
+            item.unsent = undefined;
+        }
+        async function describe(peer, item, desc) {
+            const {pc} = item;
             await pc.setLocalDescription(desc);
             if (pc.iceGatheringState !== "complete") {
                 await new Promise(resolve => {
@@ -100,7 +131,8 @@
                     };
                 });
             }
-            if (!closing && pc.localDescription) await rpc("signal", {peer, description: pc.localDescription.toJSON()});
+            if (pc.localDescription) item.unsent = pc.localDescription.toJSON();
+            await flush(peer, item);
         }
         async function update(room) {
             if (closing) return;
@@ -117,45 +149,48 @@
             status.textContent = names.length ? "Connecting…" : "Ringing…";
             await Promise.all(Object.entries(room.peers).map(async ([peer, name]) => {
                 if (!peers.has(peer)) {
-                    const pc = new RTCPeerConnection({iceServers: []});
+                    const pc = new RTCPeerConnection({iceServers: room.ice_servers || []});
                     const {box,video} = tile(name, false);
-                    peers.set(peer,{pc,box});
+                    const item = {pc, box};
+                    peers.set(peer, item);
                     pc.ontrack = event => {
                         video.srcObject = event.streams[0];
                         video.play().catch(() => button("Play audio", () => video.play()));
                     };
                     stream.getTracks().forEach(track => pc.addTrack(track, stream));
-                    if (+room.me < +peer) await describe(pc, peer, await pc.createOffer());
+                    if (+room.me < +peer) {
+                        if (initial.video && !stream.getVideoTracks().length) pc.addTransceiver("video", {direction:"recvonly"});
+                        await describe(peer, item, await pc.createOffer());
+                    }
                 }
-                const pc = peers.get(peer).pc;
+                const item = peers.get(peer);
+                const {pc} = item;
+                await flush(peer, item);
                 const signal = room.signals[peer];
                 if (signal && !pc.remoteDescription) {
                     await pc.setRemoteDescription(signal);
-                    if (signal.type === "offer") await describe(pc, peer, await pc.createAnswer());
+                    if (signal.type === "offer") await describe(peer, item, await pc.createAnswer());
                 }
             }));
             const states = [...peers.values()].map(({pc}) => pc.connectionState);
             if (states.includes("connected")) status.textContent = "Connected · " + (1 + states.filter(s => s === "connected").length) + " participants";
-            else if (states.includes("failed")) status.textContent = "Cannot reach the other device. Check the local network.";
-            if (!closing) timer = setTimeout(poll, states.length && states.every(s => s === "connected") ? 2400 : 850);
+            else if (states.includes("failed")) status.textContent = "Cannot reach the other device. A network may be blocking calls.";
+            if (!closing) timer = setTimeout(() => poll(), states.length && states.every(s => s === "connected") ? 2400 : 850);
         }
         let errors = 0;
-        async function poll() {
-            try { await update(await rpc("poll")); errors = 0; }
+        async function poll(room) {
+            try { await update(room || await rpc("poll")); errors = 0; }
             catch (error) {
                 if (closing) return;
                 if (++errors > 4) { leave(); return; }
                 status.textContent = "Reconnecting…";
-                timer = setTimeout(poll, 1500);
+                timer = setTimeout(() => poll(), 1500);
             }
         }
         try {
             waiting = initial.op === "answer";
             if (!navigator.mediaDevices?.getUserMedia) throw new Error("Calls require HTTPS or the Android app.");
-            stream = await navigator.mediaDevices.getUserMedia({
-                audio: {echoCancellation:true, noiseSuppression:true},
-                video: initial.video ? {facingMode:"user", width: {ideal:640}, height:{ideal:480}} : false,
-            });
+            stream = await openMedia();
             if (closing) { cleanup(); return; }
             tile("You",true).video.srcObject = stream;
             for (const track of stream.getTracks()) {
@@ -170,7 +205,7 @@
             id = room.id;
             waiting = false;
             if (closing) { if(id) await rpc("leave"); return; }
-            await update(room);
+            await poll(room);
         } catch (error) {
             if (id) rpc(waiting ? "decline" : "leave").catch(() => {});
             finish(error.message || "Call failed");

@@ -827,6 +827,17 @@ SOCIAL_AUTH_SAML_SUPPORT_CONTACT = {
 ## Then only people invited to a meeting can enter it.
 # JITSI_JWT_APP_ID = "zulip"
 
+## Controls NIVASKY's own voice and video calls.  A TURN server, such as
+## coturn with use-auth-secret, is needed for calls between networks that
+## block direct connections, which includes many mobile networks.  Set
+## call_turn_secret in zulip-secrets.conf to its static-auth-secret.
+# CALL_TURN_URLS = [
+#     "turn:turn.example.com:3478?transport=udp",
+#     "turn:turn.example.com:3478?transport=tcp",
+# ]
+## To avoid contacting the default public STUN server, use your own.
+# CALL_STUN_URLS = ["stun:turn.example.com:3478"]
+
 ## Controls the BigBlueButton video call integration.  You must also
 ## set big_blue_button_secret in zulip-secrets.conf.
 # BIG_BLUE_BUTTON_URL = "https://bbb.example.com/bigbluebutton/"

@@ -1,9 +1,13 @@
-"""Authenticated, transient LAN call signaling. Audio and video stay on peers."""
+"""Authenticated, transient call signaling. Audio and video never pass through this server."""
+import base64
+import hashlib
+import hmac
 import json
 import secrets
 import time
 from functools import cache
 
+from django.conf import settings
 from django.http import HttpRequest, HttpResponse
 from django.core.exceptions import ValidationError
 from django.db.models import Q
@@ -24,6 +28,27 @@ redis_client = cache(get_redis_client)
 LIMIT = 6
 RING = 35
 LEASE = 25
+TURN_CREDENTIAL_LIFETIME = 12 * 60 * 60
+
+
+def get_ice_servers(user_id: int, now: int) -> list[dict[str, object]]:
+    servers: list[dict[str, object]] = []
+    if settings.CALL_STUN_URLS:
+        servers.append({"urls": settings.CALL_STUN_URLS})
+    if settings.CALL_TURN_URLS and settings.CALL_TURN_SECRET:
+        # The expiring credentials defined by coturn's use-auth-secret option.
+        username = f"{now + TURN_CREDENTIAL_LIFETIME}:{user_id}"
+        digest = hmac.new(
+            settings.CALL_TURN_SECRET.encode(), username.encode(), hashlib.sha1
+        ).digest()
+        servers.append(
+            {
+                "urls": settings.CALL_TURN_URLS,
+                "username": username,
+                "credential": base64.b64encode(digest).decode(),
+            }
+        )
+    return servers
 
 
 def audience(user, data):
@@ -56,7 +81,7 @@ def audience(user, data):
         check_can_send_direct_message(user.realm, user, peers, recipient)
         title = ""
     if len(peers) >= LIMIT:
-        raise JsonableError("LAN calls support up to six people including you.")
+        raise JsonableError("Calls support up to six people including you.")
     blocked = set(MutedUser.objects.filter(muted_user=user).values_list("user_profile_id", flat=True))
     return title, [p for p in peers if p.id not in blocked]
 
@@ -180,7 +205,8 @@ def handle(user, data):
         db.set(key, json.dumps(room), ex=max(LEASE, room["until"]-now)+2)
         return dict(id=cid, me=uid, video=room["video"], title=room["title"],
                     peers={k:v["name"] for k,v in joined.items() if k != uid},
-                    signals=room["signals"].get(uid, {}), ended=uid not in joined)
+                    signals=room["signals"].get(uid, {}), ended=uid not in joined,
+                    ice_servers=get_ice_servers(user.id, now))
 
 
 @typed_endpoint
