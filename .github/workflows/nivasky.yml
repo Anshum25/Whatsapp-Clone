@@ -1,4 +1,4 @@
-name: NIVASKY test builds
+name: NIVASKY test, build and deploy
 on:
   push:
     branches: [main]
@@ -11,7 +11,8 @@ permissions:
 
 concurrency:
   group: nivasky-${{ github.ref }}
-  cancel-in-progress: true
+  # A release must never be cancelled halfway. A newer push to main waits for it.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   portal:
@@ -23,6 +24,69 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 ci/check_sources.py
+
+  server-tests:
+    name: Server tests
+    needs: portal
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    container: zulip/ci:noble
+    defaults:
+      run:
+        working-directory: Zulip/web-server
+        shell: bash
+    env:
+      # Provisioning writes the database password file to the image's own home.
+      HOME: /home/github/
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install dependencies
+        run: |
+          sudo mkdir -p /srv/zulip-emoji-cache
+          sudo chown -R github /srv/zulip-emoji-cache
+          # Zulip's tools expect their folder to be a Git repository of its own.
+          git init -q .
+          git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -q -m ci
+          ./tools/ci/setup-backend --skip-dev-db-build
+      - name: Test encryption, lockdown and meetings
+        run: |
+          source tools/ci/activate-venv
+          ./tools/test-backend zerver.tests.test_nivasky_security zerver.tests.test_meetings
+      - name: Check the web app
+        run: |
+          source tools/ci/activate-venv
+          node_modules/.bin/tsc --noEmit
+          TZ=UTC node web/tests/lib/index.cjs "$PWD/web/tests/nivasky_channels_data.test.cjs" "$PWD/web/tests/nivasky_meetings_data.test.cjs"
+
+  server:
+    name: Server build and deploy
+    needs: [server-tests, android]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the production image
+        run: |
+          df -h /
+          bash ci/server/build-image.sh "$RUNNER_TEMP/docker-zulip" "econncet-zulip:$GITHUB_SHA"
+          df -h /
+      - name: Try a fresh installation of the image
+        run: bash ci/server/smoke.sh "$RUNNER_TEMP/docker-zulip" "econncet-zulip:$GITHUB_SHA"
+      - name: Deploy to the live server
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ vars.SSH_KNOWN_HOSTS }}
+          SSH_HOST: ${{ vars.SSH_HOST }}
+          SSH_PORT: ${{ vars.SSH_PORT }}
+          SSH_USER: ${{ vars.SSH_USER }}
+          APP_DOMAIN: ${{ vars.APP_DOMAIN }}
+        run: bash ci/server/push-release.sh
 
   android:
     name: Android test APK (${{ matrix.abi }})

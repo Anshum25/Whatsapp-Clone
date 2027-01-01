@@ -580,14 +580,13 @@ This **greetings** topic is a great place to say “hi” :wave: to your teammat
 
     # We find the one of our just-sent greetings messages, and react to it.
     # This is a bit hacky, but works and is kinda a 1-off thing.
-    greetings_message = (
-        Message.objects.select_for_update(no_key=True)
-        .filter(
-            id__in=message_ids, content=remove_single_newlines(content1_of_greetings_topic_name)
-        )
-        .first()
+    # Stored content is encrypted, so it cannot be searched for in the database.
+    greetings_message_id = next(
+        message_id
+        for message_id, message in zip(message_ids, welcome_messages, strict=True)
+        if message["content"] == content1_of_greetings_topic_name
     )
-    assert greetings_message is not None
+    greetings_message = Message.objects.select_for_update(no_key=True).get(id=greetings_message_id)
     emoji_data = get_emoji_data(realm.id, "wave")
     do_add_reaction(
         welcome_bot, greetings_message, "wave", emoji_data.emoji_code, emoji_data.reaction_type

@@ -197,7 +197,7 @@ function append_and_display_title_area(context: MessageViewHeaderContext): void 
     popover_menus.hide_current_popover_if_visible(channel_button?._tippy ?? null);
     $message_view_header_elem.html(render_message_view_header(context));
     $message_view_header_elem.find<HTMLButtonElement>(".nv-call").on("click", function () {
-        nivasky_calls.call(this.dataset.kind === "video", context.stream?.stream_id, context.call_dm);
+        nivasky_calls.call(this.dataset["kind"] === "video", context.stream?.stream_id, context.call_dm);
     });
     if (context.stream_settings_link) {
         colorize_message_view_header();

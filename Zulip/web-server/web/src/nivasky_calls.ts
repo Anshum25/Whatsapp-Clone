@@ -20,7 +20,7 @@ function send(payload: Payload): Promise<Reply> {
         channel.post({
             url: "/json/nivasky/calls",
             data: {payload: JSON.stringify({...payload, device})},
-            success(data: Reply) { resolve(data); },
+            success(data) { resolve(data as Reply); },
             error(xhr) { reject(new Error(channel.xhr_error_message("Call unavailable", xhr))); },
         });
     });
