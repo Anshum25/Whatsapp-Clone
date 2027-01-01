@@ -46,6 +46,10 @@ jobs:
         run: |
           sudo mkdir -p /srv/zulip-emoji-cache
           sudo chown -R github /srv/zulip-emoji-cache
+          # Zulip's tools expect their folder to be a Git repository of its own.
+          git init -q .
+          git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -q -m ci
           ./tools/ci/setup-backend --skip-dev-db-build
       - name: Test encryption, lockdown and meetings
         run: |
