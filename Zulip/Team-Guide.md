@@ -122,6 +122,37 @@ Use `https://192.168.0.108:9443` for both web and Android. Reserve this address 
 
 The Windows account on the server PC trusts the single public server certificate in `NIVASKY-portal.cer`. Additional computers need their own trust setup. Check the SHA-256 fingerprint against `DCC80EEE382CD5A2A9E5863D1246C9BDEA69960457AC00117F2A4DCA8A606C28` before trusting it. Never distribute the private key.
 
+### Calls over the internet
+
+Calls between different networks need help that calls on one local network do not:
+
+- **STUN** lets each device learn its public address. `CALL_STUN_URLS` defaults to Cloudflare's public server, which sees the IP addresses of people in a call, but no audio or video.
+- **TURN** relays the encrypted call when a direct connection is impossible, which is common on mobile data and office firewalls. Without it, those calls ring but stay on "Connecting" or report that the device cannot be reached.
+
+To add TURN, install coturn on a server with a public IP address. The Cloudflare website proxy does not carry this traffic, so its DNS record must be "DNS only". In `/etc/turnserver.conf`:
+
+```
+listening-port=3478
+fingerprint
+use-auth-secret
+static-auth-secret=<long random value>
+realm=turn.yourcompany.com
+external-ip=<public IP>
+min-port=49160
+max-port=49200
+no-cli
+no-multicast-peers
+denied-peer-ip=10.0.0.0-10.255.255.255
+denied-peer-ip=172.16.0.0-172.31.255.255
+denied-peer-ip=192.168.0.0-192.168.255.255
+denied-peer-ip=127.0.0.0-127.255.255.255
+denied-peer-ip=169.254.0.0-169.254.255.255
+```
+
+Open 3478 (TCP and UDP) and 49160-49200 (UDP) in the firewall. In the NIVASKY settings file set `CALL_TURN_URLS = ["turn:turn.yourcompany.com:3478?transport=udp", "turn:turn.yourcompany.com:3478?transport=tcp"]`, and in the secrets file set `call_turn_secret` to the same random value. Restart NIVASKY.
+
+### Renewing the LAN certificate
+
 Renew before 31 December 2027. A change of IP or certificate requires updating the server certificate, client trust, the LAN addresses in the launcher and app, and the Android build. The private key and certificate stay in `~/.config/nivasky/tls/` under the WSL server account. Only the public certificate is copied into Android assets and debug network configuration.
 
 ### Working with GitHub
