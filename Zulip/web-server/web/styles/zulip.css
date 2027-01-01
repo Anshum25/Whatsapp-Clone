@@ -3402,6 +3402,7 @@ body:not(.spectator-view) {
     }
 
     #message_view_header {
+        box-sizing: border-box;
         padding-left: 20px;
         border: 0;
         font-size: 1.1em;
