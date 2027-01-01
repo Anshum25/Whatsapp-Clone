@@ -40,7 +40,9 @@ function Publish-Nivasky {
         & $signer sign --ks "$HOME\.android\debug.keystore" --ks-key-alias androiddebugkey --ks-pass pass:android --key-pass pass:android --out $signed $apk
         $cert = & $signer verify --print-certs $signed
         if ($cert -notcontains 'Signer #1 certificate SHA-256 digest: 221598b687e690b38d32d6cc97eff26f29a43095a3fe08760476c743a8e41aea') { throw 'Wrong local test signer' }
-        git diff --no-ext-diff --relative=Zulip/web-server/ --binary "--output=$dir\portal.patch" $base $sha -- Zulip/web-server
+        # The folder was called Zulip before it was renamed to app.
+        $old = if (git ls-tree --name-only $base app/web-server) { 'app/web-server' } else { 'Zulip/web-server' }
+        git diff --no-ext-diff --binary "--output=$dir\portal.patch" "${base}:$old" "${sha}:app/web-server"
         $inputDir = wsl.exe @linux wslpath -a ($dir.Replace('\','/'))
         if ((git ls-remote $url refs/heads/main).Split()[0] -ne $sha) { return }
         wsl.exe @linux bash $script $base $sha $inputDir

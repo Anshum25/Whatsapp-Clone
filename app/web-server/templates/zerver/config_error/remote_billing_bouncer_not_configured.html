@@ -1,0 +1,9 @@
+{% extends "zerver/config_error/container.html" %}
+
+{% block error_content %}
+    {% trans %}
+        This server is not configured to use push notifications. For instructions on how to
+        configure push notifications, please see the
+        documentation.
+    {% endtrans %}
+{% endblock %}

@@ -15,4 +15,4 @@ nivasky-backups/
 .claude/
 
 # Android build outputs
-/Zulip/*.apk
+/app/*.apk

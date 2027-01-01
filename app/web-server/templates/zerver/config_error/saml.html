@@ -1,0 +1,15 @@
+{% extends "zerver/config_error/container.html" %}
+
+{% block error_content %}
+    <p>
+        SAML authentication is either not enabled or misconfigured. Have a look at
+        our setup guide.
+    </p>
+    {% if development_environment %}
+        <p>
+            See also the
+            SAML guide
+            for the development environment.
+        </p>
+    {% endif %}
+{% endblock %}

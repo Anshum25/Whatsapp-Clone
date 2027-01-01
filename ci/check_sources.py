@@ -4,7 +4,7 @@ import ssl
 import subprocess
 from pathlib import Path
 
-root = Path(__file__).resolve().parents[1] / "Zulip"
+root = Path(__file__).resolve().parents[1] / "app"
 server, mobile = root / "web-server", root / "mobile"
 for folder in ("zerver", "zproject"):
     for source in (server / folder).rglob("*.py"):

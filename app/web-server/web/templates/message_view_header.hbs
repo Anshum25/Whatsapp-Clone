@@ -1,0 +1,48 @@
+{{#if broadcast_channel}}
+{{> nivasky_channel_header broadcast_channel}}
+{{else if chat_title}}
+<button type="button" class="nv-chat-title" {{#unless chat_title.can_open}}disabled{{/unless}} aria-label="{{#if title}}{{title}}{{else}}{{t 'Chat info' }}{{/if}}">
+    <span class="nv-avatar" data-tint="{{chat_title.tint}}" aria-hidden="true">
+        {{#if chat_title.avatar}}<img class="nv-photo" src="{{chat_title.avatar}}" alt="" />{{else}}<i class="zulip-icon zulip-icon-users"></i>{{/if}}
+    </span>
+    <span class="nv-body">
+        <span class="nv-name message-header-navbar-title">{{#if title_html}}{{{title_html}}}{{else}}{{title}}{{/if}}</span>
+        {{#if chat_title.subtitle}}<span class="nv-preview">{{chat_title.subtitle}}</span>{{/if}}
+    </span>
+</button>
+{{else if stream_settings_link}}
+<a class="message-header-channel-button tippy-zulip-delayed-tooltip" role="button" tabindex="0" aria-haspopup="true" data-stream-id="{{stream.stream_id}}" data-tippy-content="{{t 'Group actions' }}" data-tippy-placement="bottom">
+    {{> navbar_icon_and_title . }}
+</a>
+<span class="narrow_description rendered_markdown single-line-rendered-markdown">
+    {{#if rendered_narrow_description}}
+    {{rendered_markdown rendered_narrow_description}}
+    {{else}}
+    {{#if is_admin}}
+    <a href="{{stream_settings_link}}">
+        {{t "Add a description"}}
+    </a>
+    {{/if}}
+    {{/if}}
+</span>
+{{else}}
+<span class="navbar_title">
+    {{> navbar_icon_and_title . }}
+</span>
+{{#if description}}
+    <span class="narrow_description rendered_markdown single-line-rendered-markdown">{{description}}
+    </span>
+{{/if}}
+{{/if}}
+{{#if can_start_meeting}}
+<button type="button" class="nv-icon-button nv-meeting-from-chat tippy-zulip-delayed-tooltip" aria-label="{{t 'New meeting' }}" data-tippy-content="{{t 'New meeting' }}" data-tippy-placement="bottom">
+    <i class="zulip-icon zulip-icon-calendar-clock" aria-hidden="true"></i>
+</button>
+{{/if}}
+
+{{#if call_enabled}}
+<div class="nv-tools hidden-for-spectators">
+    <button type="button" class="nv-call" data-kind="voice" title="Voice call" aria-label="Voice call"><i class="zulip-icon zulip-icon-voice-call"></i></button>
+    <button type="button" class="nv-call" data-kind="video" title="Video call" aria-label="Video call"><i class="zulip-icon zulip-icon-video-call"></i></button>
+</div>
+{{/if}}

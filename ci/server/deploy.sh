@@ -2,6 +2,7 @@
 # Runs on the live server, sent there by GitHub Actions:
 #   deploy.sh check DOMAIN          is there room, and is NIVASKY healthy?
 #   deploy.sh release DOMAIN SHA    switch to the loaded image econncet-zulip:SHA
+#   deploy.sh app DOMAIN            sign the uploaded Android app and offer it for download
 # Touches only the NIVASKY container. Other sites, nginx and the chat keys are left alone.
 set -euo pipefail
 umask 077
@@ -9,6 +10,11 @@ umask 077
 image=econncet-zulip
 home=$HOME/econncet
 backups=$home/nivasky-backups
+
+# Phones only accept an update signed with the same key as the installed app.
+app_signer=0a7944f2b324ac18ef10fb960e6663e098f0b7d60f99aee80cc823184e0d740b
+# Java, only used to sign: eclipse-temurin:17-jre-alpine
+java_image=eclipse-temurin@sha256:2b4113ae80e31f103b284dd3bc3e008add670cf8555417b5b289fa1128f2f0a3
 
 fail() { echo "STOP: $*" >&2; exit 1; }
 
@@ -83,6 +89,31 @@ release() {
         while read -r name; do rm -f -- "${backups:?}/${name:?}"; done
 }
 
+app() {
+    local work=$home/apk/incoming signer
+    [[ -s $work/NIVASKY.apk && -s $work/apksigner.jar ]] || fail "the Android app was not uploaded"
+    # No network, and the passwords never appear in a command line.
+    signer=$(docker run --rm --network none --user "$(id -u):$(id -g)" \
+        -v "$home/apk/signing:/signing:ro" -v "$work:/work" --entrypoint sh "$java_image" -euc '
+            value() { sed -n "s/^$1=//p" /signing/release-keystore.properties; }
+            STORE_PASS=$(value storePassword) KEY_PASS=$(value keyPassword)
+            export STORE_PASS KEY_PASS
+            java -jar /work/apksigner.jar sign --ks /signing/release.keystore \
+                --ks-key-alias "$(value keyAlias)" --ks-pass env:STORE_PASS --key-pass env:KEY_PASS \
+                --out /work/signed.apk /work/NIVASKY.apk
+            java -jar /work/apksigner.jar verify --print-certs /work/signed.apk')
+    grep -q "certificate SHA-256 digest: $app_signer" <<<"$signer" || fail "the app has the wrong signature"
+
+    docker compose exec -T zulip install -d -o zulip -g zulip -m 755 /data/nivasky-android
+    docker compose exec -T zulip sh -euc '
+        cat > /data/nivasky-android/new.apk
+        chown zulip:zulip /data/nivasky-android/new.apk
+        chmod 644 /data/nivasky-android/new.apk
+        mv /data/nivasky-android/new.apk /data/nivasky-android/NIVASKY.apk' <"$work/signed.apk"
+    rm -f -- "${work:?}/NIVASKY.apk" "${work:?}/signed.apk" "${work:?}/signed.apk.idsig" "${work:?}/apksigner.jar"
+    echo "The Android app is ready at https://$domain/downloads/android/"
+}
+
 main() {
     cd "$home/docker"
     domain=$2
@@ -92,6 +123,7 @@ main() {
     case $1 in
         check) check ;;
         release) release "$3" ;;
+        app) app ;;
         *) fail "unknown command" ;;
     esac
 }

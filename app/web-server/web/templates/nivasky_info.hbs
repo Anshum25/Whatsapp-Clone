@@ -1,0 +1,109 @@
+<header class="nv-info-head">
+    <button type="button" class="nv-icon-button" data-info="{{#if media_open}}back{{else}}close{{/if}}" aria-label="{{#if media_open}}{{t 'Back' }}{{else}}{{t 'Close' }}{{/if}}">
+        <i class="zulip-icon {{#if media_open}}zulip-icon-arrow-left{{else}}zulip-icon-close{{/if}}" aria-hidden="true"></i>
+    </button>
+    <strong>{{title}}</strong>
+    {{#if (and can_edit (not media_open))}}
+    <button type="button" class="nv-icon-button" data-info="edit" aria-label="{{t 'Edit' }}"><i class="zulip-icon zulip-icon-edit" aria-hidden="true"></i></button>
+    {{/if}}
+</header>
+<div class="nv-info-body">
+    {{#if media_open}}
+    <div class="nv-filters nv-info-tabs">
+        {{#each tabs}}
+        <button type="button" data-info="tab" data-tab="{{key}}" aria-pressed="{{#if selected}}true{{else}}false{{/if}}">{{label}}</button>
+        {{/each}}
+    </div>
+    <div class="nv-info-media nv-info-{{tab}}"></div>
+    {{else}}
+    <section class="nv-info-top">
+        <span class="nv-avatar" data-tint="{{tint}}" aria-hidden="true">
+            {{#if avatar}}<img class="nv-photo" src="{{avatar}}" alt="" />{{else}}<i class="zulip-icon zulip-icon-users"></i>{{/if}}
+        </span>
+        <strong class="nv-info-name">{{name}}</strong>
+        <span class="nv-info-sub">{{subtitle}}</span>
+        {{#if last_seen}}<span class="nv-info-sub">{{last_seen}}</span>{{/if}}
+    </section>
+    {{#unless is_me}}
+    <section class="nv-info-actions">
+        <button type="button" data-info="message"><i class="zulip-icon zulip-icon-message-square-text" aria-hidden="true"></i><span>{{t 'Message' }}</span></button>
+        {{#if can_call}}
+        <button type="button" data-info="audio"><i class="zulip-icon zulip-icon-voice-call" aria-hidden="true"></i><span>{{t 'Audio' }}</span></button>
+        <button type="button" data-info="video"><i class="zulip-icon zulip-icon-video-call" aria-hidden="true"></i><span>{{t 'Video' }}</span></button>
+        {{/if}}
+    </section>
+    {{/unless}}
+    <section class="nv-info-about">
+        {{#if is_group}}
+        {{#if description}}<div class="rendered_markdown">{{rendered_markdown description}}</div>{{/if}}
+        <small>{{created}}</small>
+        {{else}}
+        <p>{{about}}</p>
+        <small>{{t 'About' }}</small>
+        {{/if}}
+    </section>
+    <section>
+        <button type="button" class="nv-row" data-info="media">
+            <i class="zulip-icon zulip-icon-mobile-image" aria-hidden="true"></i>
+            <span class="nv-name">{{t 'Media, links and docs' }}</span>
+            <span class="nv-info-count"></span>
+            <i class="zulip-icon zulip-icon-chevron-right" aria-hidden="true"></i>
+        </button>
+        <div class="nv-info-preview"></div>
+    </section>
+    {{#if is_group}}
+    {{#if is_member}}
+    <section>
+        <label class="nv-row"><i class="zulip-icon zulip-icon-mute" aria-hidden="true"></i><span class="nv-name">{{t 'Mute notifications' }}</span><input type="checkbox" role="switch" data-info="mute" {{#if muted}}checked{{/if}} /></label>
+        <label class="nv-row"><i class="zulip-icon zulip-icon-pin" aria-hidden="true"></i><span class="nv-name">{{t 'Pin to the top' }}</span><input type="checkbox" role="switch" data-info="pin" {{#if pinned}}checked{{/if}} /></label>
+        {{#if permissions_url}}
+        <a class="nv-row" href="{{permissions_url}}"><i class="zulip-icon zulip-icon-gear" aria-hidden="true"></i><span class="nv-name">{{t 'Admins & permissions' }}</span><i class="zulip-icon zulip-icon-chevron-right" aria-hidden="true"></i></a>
+        {{/if}}
+    </section>
+    {{/if}}
+    <section>
+        <h3>{{people_title}}</h3>
+        {{#if can_add}}
+        <button type="button" class="nv-row" data-info="add"><span class="nv-avatar nv-solid" aria-hidden="true"><i class="zulip-icon zulip-icon-user-plus"></i></span><span class="nv-name">{{t 'Add members' }}</span></button>
+        {{/if}}
+        {{#each members}}
+        <div class="nv-info-member">
+            <button type="button" class="nv-row" data-info="person" data-user-id="{{user_id}}">
+                <span class="nv-avatar" aria-hidden="true"><img class="nv-photo" src="{{avatar}}" alt="" loading="lazy" /></span>
+                <span class="nv-body"><span class="nv-name">{{name}}</span><span class="nv-preview">{{email}}</span></span>
+                {{#if is_admin}}<span class="nv-info-badge">{{t 'Admin' }}</span>{{/if}}
+            </button>
+            {{#if can_remove}}
+            <button type="button" class="nv-icon-button" data-info="remove" data-user-id="{{user_id}}" aria-label="{{t 'Remove {name}' }}" title="{{t 'Remove {name}' }}"><i class="zulip-icon zulip-icon-close" aria-hidden="true"></i></button>
+            {{/if}}
+        </div>
+        {{/each}}
+    </section>
+    {{#if is_member}}
+    <section>
+        <button type="button" class="nv-row nv-danger" data-info="exit"><i class="zulip-icon zulip-icon-log-out" aria-hidden="true"></i><span class="nv-name">{{t 'Exit group' }}</span></button>
+    </section>
+    {{/if}}
+    {{else}}
+    <section>
+        <div class="nv-row nv-plain"><i class="zulip-icon zulip-icon-id-card" aria-hidden="true"></i><span class="nv-body"><span class="nv-name">{{role}}</span><span class="nv-preview">{{t 'Role' }}</span></span></div>
+        {{#if email}}
+        <button type="button" class="nv-row" data-info="copy-email"><i class="zulip-icon zulip-icon-at-sign" aria-hidden="true"></i><span class="nv-body"><span class="nv-name">{{email}}</span><span class="nv-preview">{{t 'Copy email' }}</span></span></button>
+        {{/if}}
+    </section>
+    {{#if has_groups}}
+    <section>
+        <h3>{{people_title}}</h3>
+        {{#each groups}}
+        <a class="nv-row" href="{{url}}"><span class="nv-avatar" data-tint="{{tint}}" aria-hidden="true"><i class="zulip-icon zulip-icon-users"></i></span><span class="nv-name">{{name}}</span></a>
+        {{/each}}
+    </section>
+    {{/if}}
+    {{#unless is_me}}
+    <section>
+        <button type="button" class="nv-row nv-danger" data-info="mute-person"><i class="zulip-icon zulip-icon-mute" aria-hidden="true"></i><span class="nv-name">{{#if muted}}{{t 'Unmute {name}' }}{{else}}{{t 'Mute {name}' }}{{/if}}</span></button>
+    </section>
+    {{/unless}}
+    {{/if}}
+    {{/if}}
+</div>
