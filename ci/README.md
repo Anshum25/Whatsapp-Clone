@@ -37,3 +37,21 @@ before retrying. Keep the database dump until recovery has been verified.
 Sign in at https://192.168.0.108:9443/downloads/android/ on the LAN to install
 the test app. Android devices need to trust the portal certificate. GitHub's
 temporary signing identity differs from the installed v278 test key.
+
+## Live server (https://ec.itfarmer.in)
+
+Every push to main runs the tests, builds the production image, installs it from
+scratch on the GitHub machine, and only then replaces the live version. Pull
+requests do everything except the last step. Files are in ci/server.
+
+Repository secret: SSH_PRIVATE_KEY. Repository variables: SSH_HOST, SSH_PORT,
+SSH_USER, SSH_KNOWN_HOSTS, APP_DOMAIN. The chat keys and database password stay
+on the server and must never be added to GitHub.
+
+A release backs up the database to ~/econncet/nivasky-backups, replaces only the
+NIVASKY app container and checks the login page and chat encryption. If that
+fails the previous version is started again. Database migrations are not undone.
+~/econncet/deployed-commit names the live commit. Do not run host.sh or build on
+the server by hand any more: the next push would replace it.
+
+A push to main reaches the company. Keep write access to trusted maintainers.

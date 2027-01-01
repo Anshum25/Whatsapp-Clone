@@ -1,0 +1,24 @@
+# Throwaway installation for ci/server/smoke.sh. Never used on the live server.
+secrets:
+  zulip__postgres_password: {environment: CI_SECRET}
+  zulip__memcached_password: {environment: CI_SECRET}
+  zulip__rabbitmq_password: {environment: CI_SECRET}
+  zulip__redis_password: {environment: CI_SECRET}
+  zulip__secret_key: {environment: CI_SECRET}
+  zulip__email_password: {environment: CI_SECRET}
+services:
+  zulip:
+    image: "${CI_IMAGE}"
+    pull_policy: never
+    ports: !override
+      - "127.0.0.1:8095:80"
+    environment:
+      SETTING_EXTERNAL_HOST: "nivasky.test"
+      SETTING_ZULIP_ADMINISTRATOR: "admin@nivasky.test"
+      TRUST_GATEWAY_IP: "True"
+      ZULIP_AUTH_BACKENDS: "EmailAuthBackend"
+      SETTING_LOCKDOWN: "True"
+      SETTING_CHAT_KEYS_DIR: "/data/nivasky-keys"
+      SETTING_CUSTOM_HOME_NOT_LOGGED_IN: "/login/"
+      SETTING_ZULIP_SERVICE_PUSH_NOTIFICATIONS: "False"
+      SETTING_ZULIP_SERVICE_SUBMIT_USAGE_STATISTICS: "False"
