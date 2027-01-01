@@ -1,0 +1,19 @@
+<form id="nv-info-form" class="modal-form" autocomplete="off">
+    {{#if people}}
+    <input type="search" id="nv-info-search" class="modal_text_input" placeholder="{{t 'Search people' }}" aria-label="{{t 'Search people' }}" />
+    <div class="nv-info-pick">
+        {{#each people}}
+        <label class="nv-row"><span class="nv-avatar" aria-hidden="true"><img class="nv-photo" src="{{avatar}}" alt="" loading="lazy" /></span><span class="nv-name">{{name}}</span><input type="checkbox" name="person" value="{{user_id}}" /></label>
+        {{/each}}
+    </div>
+    {{else}}
+    <div class="input-group">
+        <label for="nv-info-form-name" class="modal-field-label">{{t 'Group name' }}</label>
+        <input id="nv-info-form-name" class="modal_text_input" type="text" maxlength="{{max_name_length}}" value="{{name}}" required />
+    </div>
+    <div class="input-group">
+        <label for="nv-info-form-description" class="modal-field-label">{{t 'Description' }}</label>
+        <textarea id="nv-info-form-description" class="modal-textarea" maxlength="{{max_description_length}}" rows="3">{{description}}</textarea>
+    </div>
+    {{/if}}
+</form>

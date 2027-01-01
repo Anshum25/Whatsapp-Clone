@@ -55,3 +55,13 @@ fails the previous version is started again. Database migrations are not undone.
 the server by hand any more: the next push would replace it.
 
 A push to main reaches the company. Keep write access to trusted maintainers.
+
+### Android app
+
+The pipeline also builds a release app for the live server. The server signs it
+with the key in ~/econncet/apk/signing and offers it to logged in people at
+https://ec.itfarmer.in/downloads/android/. Keep a private copy of that folder:
+without the key, nobody can update an installed app. Never add it to GitHub.
+
+The office test app is a separate debug build with another signature. Remove it
+from a phone before installing the live one.

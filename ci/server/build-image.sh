@@ -10,7 +10,7 @@ git -C "$work" checkout -q FETCH_HEAD
 
 # Zulip's build expects a repository with the web server at its root.
 commit=$(git -c user.name=ci -c user.email=ci@localhost commit-tree \
-    "$(git rev-parse HEAD:Zulip/web-server)" -m "NIVASKY $(git rev-parse HEAD)")
+    "$(git rev-parse HEAD:app/web-server)" -m "NIVASKY $(git rev-parse HEAD)")
 git branch -f server-deploy "$commit"
 git bundle create "$work/nivasky.bundle" server-deploy
 # shellcheck disable=SC2016
